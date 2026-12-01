@@ -86,7 +86,7 @@ public class World {
         time = 0;
     }
 
-    /**
+    /**hej
      * Sets the time of the world to beginning of night, according to IS_DAY_TIME. 
      */
     public void setNight() {
