@@ -1,8 +1,9 @@
 import itumulator.simulator.Actor;
-import itumulator.world.NonBlocking;
+import itumulator.world.Location;
 import itumulator.world.World;
+import java.util.Set;
 
-public class Person implements Actor, NonBlocking {
+public class Person implements Actor {
 
     /**
      * The method called whenever the actor needs to simulate actions. The worlds 'current location' is only set at the time when the method is called.
@@ -14,6 +15,13 @@ public class Person implements Actor, NonBlocking {
      */
     @Override
     public void act(World world) {
-        System.out.println("Test");
+        Location tile = world.getLocation(this);
+        Set<Location> freeLocations = world.getSurroundingTiles(tile);
+        System.out.printf("Location: (%d, %d)\nSurrounding tiles:\n", tile.getX(), tile.getY());
+
+        int i = 0;
+        for (Location loc : freeLocations) {
+            System.out.println("    #" + ++i + " = (" + loc.getX() + ", " + loc.getY() + ")");
+        }
     }
 }
