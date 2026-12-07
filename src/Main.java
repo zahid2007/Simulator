@@ -38,8 +38,5 @@ public class Main {
         p.setDisplayInformation(Person.class, new DisplayInformation(Color.red));
 
         p.show();
-        for (int i = 0; i < 200; ++i) {
-            p.simulate();
-        }
     }
 }
