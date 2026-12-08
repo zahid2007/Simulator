@@ -18,3 +18,4 @@ public interface Actor {
     public void act(World world);
     
 }
+
