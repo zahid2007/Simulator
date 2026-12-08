@@ -29,6 +29,10 @@ public abstract class Animal implements Actor {
         gainEnergy(1);
     }
 
+    protected void spawnAnimal(){
+        
+    }
+
     @Override
     public abstract void act(World world);
 
