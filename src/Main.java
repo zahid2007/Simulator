@@ -1,17 +1,13 @@
+import java.io.FileNotFoundException;
 import itumulator.executable.Program;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args)
+            throws FileNotFoundException {
 
-        // Opretter en verden på 5x5 felter
-        int size = 5;
-        Program p = new Program(size, 800, 75);
+        Program p = FileLoader.load("data/t1-1a.txt");
 
-        // Planter 3 græsobjekter tilfældigt i verdenen
-        Grass.grassPlant(p, 3);
-
-        // Viser simulationen
         p.show();
     }
 }

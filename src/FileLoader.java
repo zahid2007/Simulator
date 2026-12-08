@@ -51,6 +51,8 @@ public class FileLoader {
             if (type.equals("grass")) {
                 Grass.grassPlant(p, amount);
             }
+
+
         }
 
         // Lukker scanneren
