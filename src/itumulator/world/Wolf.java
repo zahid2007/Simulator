@@ -15,9 +15,13 @@ public class Wolf implements Actor {
 //Howl(); Ulve er et flokdyr. De søger konstant mod andre ulve i flokken. Når inputfilen
 //beskriver (på en enkelt linje) at der skal placeres flere ulve, bør disse automatisk være
 //i samme flok
-//Ulve og deres flok, tilhører en ulvehule, det er også her de formerer sig. Ulve
-//’bygger’ selv deres huler. Møder en ulv en ulv fra en anden flok, kæmper de mod
-//hinanden.
+//joinPack();  Ulve og deres flok, tilhører en ulvehule, det er også her de formerer sig.
+//wolfEgg();
+//wolfHole();  Ulve
+    // /’bygger’ selv deres huler.
+//killCommand();    Møder en ulv en ulv fra en anden flok, kæmper de mod
+//hinanden
+
 
 
 }
