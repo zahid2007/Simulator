@@ -35,7 +35,8 @@ public class Main {
         }
 
         p.setDisplayInformation(Grass.class, new DisplayInformation(Color.green, "grass"));
-        p.setDisplayInformation(Person.class, new DisplayInformation(Color.red));
+        //p.setDisplayInformation(Person.class, new DisplayInformation(Color.red));
+        //p.setDisplayInformation(Rabbit.class, new DisplayInformation(color.white, imageKey: "rabbit"));
 
         p.show();
     }
