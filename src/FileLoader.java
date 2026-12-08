@@ -2,6 +2,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
 import java.util.Random;
+import itumulator.world.Burrow;
 
 import itumulator.executable.Program;
 
@@ -50,6 +51,8 @@ public class FileLoader {
             // Opretter objekter afhængigt af typen + mulighed for at også bygge ovenpå med elseif statements
             if (type.equals("grass")) {
                 Grass.grassPlant(p, amount);
+            } else if (type.equals("burrow")) {
+                Burrow.spawnBurrow(p.getWorld(), amount);
             }
 
 
