@@ -6,7 +6,7 @@ public abstract class Animal implements Actor {
 
     private int energy;
 
-    protected Animal(){
+    public Animal(){
         energy = 10;
     }
 
