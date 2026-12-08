@@ -1,22 +1,17 @@
-import java.awt.Color;
-import java.util.Random;
-
-import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;
-import itumulator.world.Location;
-import itumulator.world.World;
 
 public class Main {
 
     public static void main(String[] args) {
+
+        // Opretter en verden på 5x5 felter
         int size = 5;
         Program p = new Program(size, 800, 75);
 
-        World w = p.getWorld();
-        w.setTile(new Location(2, 3), new Grass());
-        p.setDisplayInformation(Grass.class, new DisplayInformation(Color.green, "grass"));
+        // Planter 3 græsobjekter tilfældigt i verdenen
+        Grass.grassPlant(p, 3);
 
-
+        // Viser simulationen
         p.show();
     }
 }
