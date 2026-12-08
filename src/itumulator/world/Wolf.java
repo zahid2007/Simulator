@@ -10,15 +10,22 @@ public class Wolf implements Actor {
     }
 
 //spawnWolf();  Ulve kan placeres på kortet når input filerne beskriver dette
+
 //wolfAge(); Ulve kan dø, hvilket resulterer I at de fjernes fra verdenen
-//Hunt();  Ulve jager andre dyr og spiser dem for at opnå energi.
+
+//wolfHunt();  Ulve jager andre dyr og spiser dem for at opnå energi.
+
 //Howl(); Ulve er et flokdyr. De søger konstant mod andre ulve i flokken. Når inputfilen
 //beskriver (på en enkelt linje) at der skal placeres flere ulve, bør disse automatisk være
 //i samme flok
+
 //joinPack();  Ulve og deres flok, tilhører en ulvehule, det er også her de formerer sig.
+
 //wolfEgg();
+
 //wolfHole();  Ulve
     // /’bygger’ selv deres huler.
+
 //killCommand();    Møder en ulv en ulv fra en anden flok, kæmper de mod
 //hinanden
 
