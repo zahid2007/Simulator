@@ -6,19 +6,27 @@ public abstract class Animal implements Actor {
 
     private int energy;
 
-    public Animal(){
+
+    public Animal(World world){
         energy = 10;
+
     }
 
     private void layEgg(){
 
     }
-    private void getEnergy(int energy){
-            this.energy = this.energy + energy;
+    private int getEnergy(){
+            return energy;
+    }
+    private void gainEnergy(int amount){
+         energy = energy + amount;
+    }
+    private void useEnergy(int cost){
+        energy = energy-cost;
     }
 
     private void eat(){
-        getEnergy(1);
+        gainEnergy(1);
     }
 
     @Override
