@@ -12,20 +12,20 @@ public abstract class Animal implements Actor {
 
     }
 
-    private void layEgg(){
+    protected void layEgg(){
 
     }
-    private int getEnergy(){
+    protected int getEnergy(){
             return energy;
     }
-    private void gainEnergy(int amount){
+    protected void gainEnergy(int amount){
          energy = energy + amount;
     }
-    private void useEnergy(int cost){
+    protected void useEnergy(int cost){
         energy = energy-cost;
     }
 
-    private void eat(){
+    protected void eat(){
         gainEnergy(1);
     }
 
