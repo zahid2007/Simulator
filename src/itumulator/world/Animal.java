@@ -7,7 +7,7 @@ public abstract class Animal implements Actor {
     private int energy;
 
 
-    public Animal(World world){
+    public Animal(){
         energy = 10;
 
     }
