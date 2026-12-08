@@ -1,0 +1,23 @@
+package itumulator.world;
+
+import itumulator.simulator.Actor;
+
+public class Wolf implements Actor {
+
+    @Override
+    public void act(World world) {
+
+    }
+
+//spawnWolf();  Ulve kan placeres på kortet når input filerne beskriver dette
+//wolfAge(); Ulve kan dø, hvilket resulterer I at de fjernes fra verdenen
+//Hunt();  Ulve jager andre dyr og spiser dem for at opnå energi.
+//Howl(); Ulve er et flokdyr. De søger konstant mod andre ulve i flokken. Når inputfilen
+//beskriver (på en enkelt linje) at der skal placeres flere ulve, bør disse automatisk være
+//i samme flok
+//Ulve og deres flok, tilhører en ulvehule, det er også her de formerer sig. Ulve
+//’bygger’ selv deres huler. Møder en ulv en ulv fra en anden flok, kæmper de mod
+//hinanden.
+
+
+}
