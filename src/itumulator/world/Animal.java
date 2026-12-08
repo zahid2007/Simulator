@@ -3,6 +3,13 @@ package itumulator.world;
 import itumulator.simulator.Actor;
 
 public abstract class Animal implements Actor {
+
+    private int energy;
+
+    Animal(){
+        energy = 10;
+    }
+
     @Override
     public abstract void act(World world);
 
