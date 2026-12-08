@@ -2,7 +2,7 @@ package itumulator.world;
 
 import itumulator.simulator.Actor;
 
-public class Bear implements Actor {
+public class Bear extends Animal {
     @Override
     public void act(World world) {
 

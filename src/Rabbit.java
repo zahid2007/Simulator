@@ -1,7 +1,8 @@
 import itumulator.simulator.Actor;
+import itumulator.world.Animal;
 import itumulator.world.World;
 
-public class Rabbit implements Actor {
+public class Rabbit extends Animal {
     @Override
     public void act(World world) {
 
