@@ -1,12 +1,12 @@
 import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.util.ArrayList;
 import java.util.Scanner;
 import java.util.Random;
 
 import itumulator.executable.DisplayInformation;
 import itumulator.world.Burrow;
+
 import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.Wolf;
@@ -14,7 +14,7 @@ import itumulator.world.Wolf;
 import itumulator.world.World;
 =======
 import itumulator.world.Bear;
->>>>>>> f81e1859343dc5a3027815875e23ac181c84ec9e
+>>>>>>> 348f1517e15ee41c2e14d9df9f419c6a4181a941
 
 public class FileLoader {
 
@@ -30,13 +30,8 @@ public class FileLoader {
 
         // Opretter simulationen
         Program p = new Program(size, 800, 75);
-
-        // Registrerer dyrenes udseende
-        p.setDisplayInformation(Wolf.class,
-                new DisplayInformation(Color.GRAY, "wolf"));
-
-        p.setDisplayInformation(Bear.class,
-                new DisplayInformation(Color.ORANGE, "bear"));
+        /* Viser ulve med grå farve. */
+        p.setDisplayInformation(Wolf.class, new DisplayInformation(Color.GRAY, "wolf"));
 
         // Fortsætter så længe der er mere input i filen
         while (sc.hasNext()) {
@@ -65,18 +60,19 @@ public class FileLoader {
                 amount = Integer.parseInt(number);
             }
 
-            // Opretter objekter afhængigt af typen
+            // Opretter objekter afhængigt af typen + mulighed for at også bygge ovenpå med elseif statements
             if (type.equals("grass")) {
-
                 Grass.grassPlant(p, amount);
-
             } else if (type.equals("burrow")) {
-
                 Burrow.spawnBurrow(p.getWorld(), amount);
-
-            } else if (type.equals("wolf")) {
 <<<<<<< HEAD
+            } else if (type.equals("wolf")) {
                 /* Finder felter, hvor en ulv kan stå. */
+=======
+
+            }} else if (type.equals("wolf")) {
+                /* Finder felter, hvor en ulv kan stå. /
+>>>>>>> 348f1517e15ee41c2e14d9df9f419c6a4181a941
                 World world = p.getWorld();
                 ArrayList<Location> freeLocations = new ArrayList<>();
 
@@ -88,12 +84,13 @@ public class FileLoader {
                         }
                     }
                 }
-                /* Tjekker om der er plads til alle ulvene. */
+                / Tjekker om der er plads til alle ulvene. /
                 if (amount > freeLocations.size()) {
                     throw new IllegalArgumentException("Ikke nok ledige felter til ulvene");
                 }
 
 
+<<<<<<< HEAD
                 /* Placerer ulvene på tilfældige, ledige felter. */
                 for (int i = 0; i < amount; i++) {
                     Wolf wolf = new Wolf();
@@ -101,10 +98,14 @@ public class FileLoader {
                     Location field = freeLocations.remove(index);
                     wolf.spawnAnimal(world, field);
 =======
-
-                // Opretter en ulv og placerer den på (0, 0)
+                / Placerer ulvene på tilfældige, ledige felter. */
+            for (int i = 0; i < amount; i++) {
                 Wolf wolf = new Wolf();
-                wolf.spawnAnimal(p.getWorld(), new Location(0, 0));
+                int index = r.nextInt(freeLocations.size());
+                Location field = freeLocations.remove(index);
+                wolf.spawnAnimal(world, field);
+            }
+        }
 
             } else if (type.equals("bear")) {
 
@@ -131,9 +132,11 @@ public class FileLoader {
 
                     // Placerer bjørne tilfældigt
                     Bear.spawnBear(p.getWorld(), amount);
->>>>>>> f81e1859343dc5a3027815875e23ac181c84ec9e
+>>>>>>> 348f1517e15ee41c2e14d9df9f419c6a4181a941
                 }
             }
+
+
         }
 
         // Lukker scanneren

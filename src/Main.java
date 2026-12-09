@@ -7,14 +7,9 @@ public class Main {
             throws FileNotFoundException {
 
 <<<<<<< HEAD
-        //Tema 1  txt file 1
-        //Program p = FileLoader.load("data/t1-1a.txt");
-
-        //Tema 2 txt file 1
-        Program p = FileLoader.load("data/t2-2a.txt");
 =======
         Program p = FileLoader.load("data/t2-4a.txt");
->>>>>>> f81e1859343dc5a3027815875e23ac181c84ec9e
+>>>>>>> 348f1517e15ee41c2e14d9df9f419c6a4181a941
 
         p.show();
     }
