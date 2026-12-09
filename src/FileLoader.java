@@ -1,6 +1,7 @@
 import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
 import java.util.Scanner;
 import java.util.Random;
 
@@ -10,6 +11,7 @@ import itumulator.world.Burrow;
 import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.Wolf;
+import itumulator.world.World;
 
 public class FileLoader {
 
@@ -61,9 +63,31 @@ public class FileLoader {
             } else if (type.equals("burrow")) {
                 Burrow.spawnBurrow(p.getWorld(), amount);
             } else if (type.equals("wolf")) {
-                /* Opretter en ulv og placerer den på (0, 0). */
-                Wolf wolf = new Wolf();
-                wolf.spawnAnimal(p.getWorld(), new Location(0, 0));
+                /* Finder felter, hvor en ulv kan stå. */
+                World world = p.getWorld();
+                ArrayList<Location> freeLocations = new ArrayList<>();
+
+                for (int x = 0; x < world.getSize(); x++) {
+                    for (int y = 0; y < world.getSize(); y++) {
+                        Location field = new Location(x, y);
+                        if (world.isTileEmpty(field)) {
+                            freeLocations.add(field);
+                        }
+                    }
+                }
+                /* Tjekker om der er plads til alle ulvene. */
+                if (amount > freeLocations.size()) {
+                    throw new IllegalArgumentException("Ikke nok ledige felter til ulvene");
+                }
+
+
+                /* Placerer ulvene på tilfældige, ledige felter. */
+                for (int i = 0; i < amount; i++) {
+                    Wolf wolf = new Wolf();
+                    int index = r.nextInt(freeLocations.size());
+                    Location field = freeLocations.remove(index);
+                    wolf.spawnAnimal(world, field);
+                }
             }
 
 

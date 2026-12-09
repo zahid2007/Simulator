@@ -4,6 +4,9 @@ import itumulator.simulator.Actor;
 
 public class Wolf extends Animal {
 
+    /* true betyder flok A, false betyder flok B. */
+    private boolean inPackA;
+
     @Override
     public void act(World world) {
 
