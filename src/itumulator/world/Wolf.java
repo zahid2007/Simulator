@@ -22,8 +22,10 @@ public class Wolf extends Animal {
 //beskriver (på en enkelt linje) at der skal placeres flere ulve, bør disse automatisk være
 //i samme flok
 
-//joinPack();  Ulve og deres flok, tilhører en ulvehule, det er også her de formerer sig.
-
+    /* Tildeler ulven en flok. */
+    public void joinPack(boolean inPackA) {
+        this.inPackA = inPackA;
+    }
 //wolfEgg();
 
 //wolfHole();  Ulve
