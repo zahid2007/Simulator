@@ -6,14 +6,21 @@ import java.util.Set;
 
 public class Wolf extends Animal {
 
-    /* true betyder flok A, false betyder flok B. */
+    /* true betyder flok A, false betyder flok B */
     private boolean inPackA;
 
-    /* Om ulven har fået tildelt en flok. */
+    /* Om ulven har fået tildelt en flok */
     private boolean hasPack;
 
     @Override
     public void act(World world) {
+        /* Flytter ulven til et ledigt nabofelt */
+        Location position = world.getLocation(this);
+
+        for (Location field : world.getEmptySurroundingTiles(position)) {
+            world.move(this, field);
+            return;
+        }
 
     }
 
@@ -21,7 +28,7 @@ public class Wolf extends Animal {
     public void spawnAnimal(World world, Location location) {
         super.spawnAnimal(world, location);
 
-        /* Leder efter en flok, når ulven er placeret. */
+        /* Leder efter en flok, når ulven er placeret */
         if (!hasPack) {
             howl(world);
         }
@@ -29,7 +36,7 @@ public class Wolf extends Animal {
 
 //wolfAge(); Ulve kan dø, hvilket resulterer I at de fjernes fra verdenen
 
-//wolfHunt();  Ulve jager andre dyr og spiser dem for at opnå energi.
+//wolfHunt();  Ulve jager andre dyr og spiser dem for at opnå energi
 
     private void howl(World world) {
         Location position = world.getLocation(this);
@@ -54,7 +61,7 @@ public class Wolf extends Animal {
             }
 
         }
-        /* Vælger tilfældigt flok A eller B, hvis søgningen ikke fandt en flok. */
+        /* Vælger tilfældigt flok A eller B, hvis søgningen ikke fandt en flok */
         joinPack(Math.random() < 0.5);
     }
 //beskriver (på en enkelt linje) at der skal placeres flere ulve, bør disse automatisk være
@@ -64,6 +71,7 @@ public class Wolf extends Animal {
     public void joinPack(boolean inPackA) {
         this.inPackA = inPackA;
         hasPack = true;
+        System.out.println("Flok A: " + this.inPackA);
     }
 //wolfEgg();
 
