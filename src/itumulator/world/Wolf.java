@@ -32,12 +32,30 @@ public class Wolf extends Animal {
 //wolfHunt();  Ulve jager andre dyr og spiser dem for at opnå energi.
 
     private void howl(World world) {
-        /* Finder ulven og tæller felterne i den første ring. */
         Location position = world.getLocation(this);
-        /* Tæller kun de nye felter i anden ring. */
-        Set<Location> ring = world.getSurroundingTiles(position, 2);
-        ring.removeAll(world.getSurroundingTiles(position, 1));
-        System.out.println(ring.size());
+
+        /* Tæller de nye felter i hver ring. */
+        for (int radius = 1; radius < world.getSize(); radius++) {
+            Set<Location> ring = world.getSurroundingTiles(position, radius);
+            ring.removeAll(world.getSurroundingTiles(position, radius - 1));
+            /* Tjekker hvert felt i ringen for en ulv. */
+            for (Location field : ring) {
+                Object onTile = world.getTile(field);
+
+                if (onTile instanceof Wolf) {
+                    Wolf otherWolf = (Wolf) onTile;
+
+                    /* Tilslutter sig flokken og stopper søgningen. */
+                    if (otherWolf.hasPack) {
+                        joinPack(otherWolf.inPackA);
+                        return;
+                    }
+                }
+            }
+
+        }
+        /* Vælger tilfældigt flok A eller B, hvis søgningen ikke fandt en flok. */
+        joinPack(Math.random() < 0.5);
     }
 //beskriver (på en enkelt linje) at der skal placeres flere ulve, bør disse automatisk være
 //i samme flok
@@ -45,6 +63,7 @@ public class Wolf extends Animal {
     /* Tildeler ulven en flok. */
     public void joinPack(boolean inPackA) {
         this.inPackA = inPackA;
+        hasPack = true;
     }
 //wolfEgg();
 
