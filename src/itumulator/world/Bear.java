@@ -35,6 +35,9 @@ public class Bear extends Animal {
         // Bjørnen forsøger at jage
         bearHunt(world);
 
+        // Bjørnen forsøger at spise bær
+        berryEat(world);
+
         // Bjørnen bevæger sig inden for sit territorium
         move(world);
     }
@@ -108,6 +111,35 @@ public class Bear extends Animal {
 
                 // Bjørnen spiser kun ét dyr ad gangen
                 return;
+            }
+        }
+    }
+
+    // K2-6a: Bjørnen spiser bær fra buske
+    private void berryEat(World world) {
+
+        // Henter bjørnens nuværende placering
+        Location current = world.getLocation(this);
+
+        // Undersøger om der er et NonBlocking-objekt
+        if (world.containsNonBlocking(current)) {
+
+            Object food = world.getNonBlocking(current);
+
+            // Undersøger om objektet er en bærbusk
+            if (food instanceof BerryBush) {
+
+                BerryBush bush = (BerryBush) food;
+
+                // Tjekker om busken har bær
+                if (bush.hasBerries()) {
+
+                    // Spiser bærrene
+                    bush.eatBerries();
+
+                    // Bær giver mindre energi end kød
+                    gainEnergy(2);
+                }
             }
         }
     }

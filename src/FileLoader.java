@@ -12,6 +12,7 @@ import itumulator.world.Location;
 import itumulator.world.Wolf;
 import itumulator.world.Bear;
 import itumulator.world.World;
+import itumulator.world.BerryBush;
 
 public class FileLoader {
 
@@ -34,6 +35,8 @@ public class FileLoader {
 
         p.setDisplayInformation(Bear.class,
                 new DisplayInformation(Color.ORANGE, "bear"));
+        p.setDisplayInformation(BerryBush.class,
+                new DisplayInformation(Color.GREEN, "bush-berries"));
 
         // Fortsætter så længe der er mere input i filen
         while (sc.hasNext()) {
@@ -107,37 +110,42 @@ public class FileLoader {
 
             } else if (type.equals("bear")) {
 
-                // Læser resten af linjen for eventuelle koordinater
-                String coordinates = sc.nextLine().trim();
+            // Læser resten af linjen for eventuelle koordinater
+            String coordinates = sc.nextLine().trim();
 
-                // Tjekker om der er angivet en bestemt startplacering
-                if (coordinates.startsWith("(")) {
+            // Tjekker om der er angivet en bestemt startplacering
+            if (coordinates.startsWith("(")) {
 
-                    // Fjerner parenteserne
-                    coordinates = coordinates.replace("(", "");
-                    coordinates = coordinates.replace(")", "");
+                // Fjerner parenteserne
+                coordinates = coordinates.replace("(", "");
+                coordinates = coordinates.replace(")", "");
 
-                    // Deler koordinaterne op i x og y
-                    String[] parts = coordinates.split(",");
+                // Deler koordinaterne op i x og y
+                String[] parts = coordinates.split(",");
 
-                    int x = Integer.parseInt(parts[0].trim());
-                    int y = Integer.parseInt(parts[1].trim());
+                int x = Integer.parseInt(parts[0].trim());
+                int y = Integer.parseInt(parts[1].trim());
 
-                    // Placerer bjørnen på det angivne koordinat
-                    Bear.spawnBear(p.getWorld(), new Location(x, y));
+                // Placerer bjørnen på det angivne koordinat
+                Bear.spawnBear(p.getWorld(), new Location(x, y));
 
-                } else {
+            } else {
 
-                    // Placerer bjørne tilfældigt
-                    Bear.spawnBear(p.getWorld(), amount);
-                }
+                // Placerer bjørne tilfældigt
+                Bear.spawnBear(p.getWorld(), amount);
             }
-        }
 
-        // Lukker scanneren
+        } else if (type.equals("berry")) {
+
+            // Placerer bærbuske tilfældigt
+            BerryBush.spawnBerryBush(p.getWorld(), amount);
+        }
+    }
+
+    // Lukker scanneren
         sc.close();
 
-        // Returnerer den færdigoprettede simulation
+    // Returnerer den færdigoprettede simulation
         return p;
-    }
+}
 }
