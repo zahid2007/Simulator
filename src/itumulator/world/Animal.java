@@ -2,6 +2,8 @@ package itumulator.world;
 
 import itumulator.simulator.Actor;
 
+import java.util.ArrayList;
+
 public abstract class Animal implements Actor {
 
     private int energy;
@@ -22,15 +24,16 @@ public abstract class Animal implements Actor {
          energy = energy + amount;
     }
     protected void useEnergy(int cost){
-        energy = energy-cost;
+        energy = energy - cost;
     }
 
     protected void eat(){
         gainEnergy(1);
     }
 
-    protected void spawnAnimal(){
-        
+    /* Placerer dyret på det valgte felt. */
+    public void spawnAnimal(World world, Location location) {
+        world.setTile(location, this);
     }
 
     @Override

@@ -1,10 +1,15 @@
+import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
 import java.util.Random;
+
+import itumulator.executable.DisplayInformation;
 import itumulator.world.Burrow;
 
 import itumulator.executable.Program;
+import itumulator.world.Location;
+import itumulator.world.Wolf;
 
 public class FileLoader {
 
@@ -20,6 +25,8 @@ public class FileLoader {
 
         // Opretter simulationen
         Program p = new Program(size, 800, 75);
+        /* Viser ulve med grå farve. */
+        p.setDisplayInformation(Wolf.class, new DisplayInformation(Color.GRAY, "wolf"));
 
         // Fortsætter så længe der er mere input i filen
         while (sc.hasNext()) {
@@ -53,6 +60,10 @@ public class FileLoader {
                 Grass.grassPlant(p, amount);
             } else if (type.equals("burrow")) {
                 Burrow.spawnBurrow(p.getWorld(), amount);
+            } else if (type.equals("wolf")) {
+                /* Opretter en ulv og placerer den på (0, 0). */
+                Wolf wolf = new Wolf();
+                wolf.spawnAnimal(p.getWorld(), new Location(0, 0));
             }
 
 
