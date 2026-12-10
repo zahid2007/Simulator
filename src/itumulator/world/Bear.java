@@ -192,4 +192,9 @@ public class Bear extends Animal {
     public Location getTerritory() {
         return territory;
     }
+    // Bjørnen efterlader 30 kød
+    @Override
+    protected int getMeatAmount() {
+        return 30;
+    }
 }
