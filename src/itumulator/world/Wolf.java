@@ -92,9 +92,9 @@ public class Wolf extends Animal {
 
 
     /**
-     * Eats one portion of meat from a nearby carcass
-     * @param world the world where the wolf looks for food
-     * @return true if the wolf ate meat
+     * Eats from a nearby carcass or kills a neighboring rabbit
+     * @param world the world where the wolf hunts
+     * @return true if the wolf ate or killed a rabbit
      */
     private boolean wolfHunt(World world) {
         Location position = world.getLocation(this);
@@ -108,6 +108,15 @@ public class Wolf extends Animal {
                 int eaten = carcass.eatMeat(world, 1);
                 gainEnergy(eaten);
                 return eaten > 0;
+            }
+        }
+
+        for (Location field : fields) {
+            Object onTile = world.getTile(field);
+            if (onTile instanceof Rabbit) {
+                Rabbit rabbit = (Rabbit) onTile;
+                rabbit.die(world);
+                return true;
             }
         }
 
