@@ -14,26 +14,34 @@ public class Wolf extends Animal {
 
     @Override
     public void act(World world) {
-        Location position = world.getLocation(this);
-        Location target = howl(world);
+        /* Springer turen over hvis ulven er blevet fjernet */
+        if (!world.contains(this)) {
+            return;
+        }
 
-        /* Bliver stående hvis der ikke er andre ulve */
+        Location position = world.getLocation(this);
+
+        if (killCommand(world, position)) {
+            return;
+        }
+
+        Location target = howl(world);
         if (target == null) {
             return;
         }
 
         Location bestField = position;
 
-        /* Finder det ledige nabofelt der bringer ulven tættest på målet */
+        /* Finder et ledigt nabofelt tættere på målet */
         for (Location field : world.getEmptySurroundingTiles(position)) {
             if (distance(field, target) < distance(bestField, target)) {
                 bestField = field;
             }
         }
 
-        /* Flytter ulven hvis den kan komme tættere på */
         if (bestField != position) {
             world.move(this, bestField);
+            killCommand(world, bestField);
         }
     }
 
@@ -99,7 +107,27 @@ public class Wolf extends Animal {
 //wolfHole();  Ulve
     // /’bygger’ selv deres huler.
 
-//killCommand();    Møder en ulv en ulv fra en anden flok, kæmper de mod
+    /* Afgør kampen mellem to ulve fra forskellige flokke */
+    private boolean killCommand(World world, Location position) {
+        for (Location field : world.getSurroundingTiles(position)) {
+            Object onTile = world.getTile(field);
+
+            if (onTile instanceof Wolf) {
+                Wolf otherWolf = (Wolf) onTile;
+
+                if (inPackA != otherWolf.inPackA) {
+                    if (Math.random() < 0.5) {
+                        otherWolf.die(world);
+                    } else {
+                        die(world);
+                    }
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 //hinanden
 
 

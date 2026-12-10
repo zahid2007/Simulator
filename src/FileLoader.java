@@ -38,6 +38,8 @@ public class FileLoader {
         p.setDisplayInformation(BerryBush.class,
                 new DisplayInformation(Color.GREEN, "bush-berries"));
 
+        boolean nextPackIsA = true;
+
         // Fortsætter så længe der er mere input i filen
         while (sc.hasNext()) {
 
@@ -75,38 +77,36 @@ public class FileLoader {
                 Burrow.spawnBurrow(p.getWorld(), amount);
 
             } else if (type.equals("wolf")) {
-
-                // Finder felter, hvor en ulv kan stå
                 World world = p.getWorld();
                 ArrayList<Location> freeLocations = new ArrayList<>();
 
+                /* Finder felter hvor en ulv kan stå */
                 for (int x = 0; x < world.getSize(); x++) {
                     for (int y = 0; y < world.getSize(); y++) {
-
                         Location field = new Location(x, y);
-
                         if (world.isTileEmpty(field)) {
                             freeLocations.add(field);
                         }
                     }
                 }
 
-                // Tjekker om der er plads til alle ulvene
+                /* Tjekker om der er plads til alle ulvene */
                 if (amount > freeLocations.size()) {
-                    throw new IllegalArgumentException(
-                            "Ikke nok ledige felter til ulvene");
+                    throw new IllegalArgumentException("Ikke nok ledige felter til ulvene");
                 }
 
-                // Placerer ulvene på tilfældige, ledige felter
+                /* Giver ulvene fra samme linje samme flok */
                 for (int i = 0; i < amount; i++) {
-
                     Wolf wolf = new Wolf();
+                    wolf.joinPack(nextPackIsA);
 
                     int index = r.nextInt(freeLocations.size());
                     Location field = freeLocations.remove(index);
-
                     wolf.spawnAnimal(world, field);
                 }
+
+                /* Skifter flok til næste ulvelinje */
+                nextPackIsA = !nextPackIsA;
 
             } else if (type.equals("bear")) {
 
