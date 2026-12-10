@@ -28,16 +28,10 @@ public class Rabbit extends Animal {
         Location position = world.getLocation(this);
         Object food = world.getNonBlocking(position);
 
-        /* Looks for grass on a free neighboring tile */
+        /* Looks for grass */
         if (!(food instanceof Grass)) {
-            for (Location field : world.getEmptySurroundingTiles(position)) {
-                Object onTile = world.getNonBlocking(field);
-                if (onTile instanceof Grass) {
-                    world.move(this, field);
-                    food = onTile;
-                    break;
-                }
-            }
+            moveTowardGrass(world);
+            food = world.getNonBlocking(world.getLocation(this));
         }
 
         if (food instanceof Grass) {
@@ -59,13 +53,46 @@ public class Rabbit extends Animal {
         rabbitBurrow(world);
     }
 
+    /**
+     * Moves the rabbit one step toward the nearest free tile with grass
+     * @param world the world where the rabbit searches for grass
+     */
+    private void moveTowardGrass(World world) {
+        Location position = world.getLocation(this);
+        Location target = null;
+
+        for (Location field : world.getSurroundingTiles(position, world.getSize())) {
+            if (world.isTileEmpty(field) && world.getNonBlocking(field) instanceof Grass) {
+                if (target == null || distance(position, field) < distance(position, target)) {
+                    target = field;
+                }
+            }
+        }
+
+        if (target == null) {
+            return;
+        }
+
+        Location bestField = position;
+
+        for (Location field : world.getEmptySurroundingTiles(position)) {
+            if (distance(field, target) < distance(bestField, target)) {
+                bestField = field;
+            }
+        }
+
+        if (bestField != position) {
+            world.move(this, bestField);
+        }
+    }
+
 
 
     //rabitEnergy(); Kaniners alder bestemmer hvor meget energi de har.
 
-    //rabbitEat();Kaniner lever af græs som de spiser i løbet af dagen, uden mad dør en kanin.
 
-    //rabbitAge();Kaniner kan dø, hvilket resulterer I at de fjernes fra verdenen.
+
+
 
     /**
      * Spawns a young rabbit on a free neighboring tile
@@ -81,7 +108,7 @@ public class Rabbit extends Animal {
     }
 
     /**
-     * Joins or builds a rabbit burrow on the current tile
+     * Joins the nearest rabbit burrow or digs one if none exists
      * @param world the world where the rabbit looks for a burrow
      */
     private void rabbitBurrow(World world) {
@@ -90,18 +117,27 @@ public class Rabbit extends Animal {
         }
 
         Location position = world.getLocation(this);
-        Object onTile = world.getNonBlocking(position);
+        int nearestDistance = world.getSize();
 
-        if (onTile instanceof Burrow && !(onTile instanceof WolfDen)) {
-            burrow = (Burrow) onTile;
-        } else if (onTile == null) {
+        for (Object entity : world.getEntities().keySet()) {
+            if (entity instanceof Burrow && !(entity instanceof WolfDen)) {
+                Burrow existingBurrow = (Burrow) entity;
+                int distanceToBurrow = distance(position, world.getLocation(existingBurrow));
+
+                if (distanceToBurrow < nearestDistance) {
+                    burrow = existingBurrow;
+                    nearestDistance = distanceToBurrow;
+                }
+            }
+        }
+
+        if (burrow == null && !world.containsNonBlocking(position)) {
             burrow = new Burrow();
             world.setTile(position, burrow);
         }
 
         if (burrow != null) {
             burrow.addAnimal(this);
-            System.out.println("Rabbits in this burrow: " + burrow.getAmountOfAnimals());
         }
     }
 
