@@ -2,6 +2,7 @@ package itumulator.world;
 
 import itumulator.simulator.Actor;
 
+import java.util.ArrayList;
 import java.util.Set;
 
 public class Wolf extends Animal {
@@ -12,9 +13,12 @@ public class Wolf extends Animal {
     /* Om ulven har fået tildelt en flok */
     private boolean hasPack;
 
+    /**
+     * Handles combat reproduction and movement for one simulation step
+     * @param world the world where the wolf acts
+     */
     @Override
     public void act(World world) {
-        /* Springer turen over hvis ulven er blevet fjernet */
         if (!world.contains(this)) {
             return;
         }
@@ -25,24 +29,47 @@ public class Wolf extends Animal {
             return;
         }
 
-        Location target = howl(world);
+        Location target = null;
+
+        if (world.isNight()) {
+            wolfEgg(world);
+            target = findDen(world);
+
+            /* Stays near the den during the night */
+            if (target != null && distance(position, target) <= 1) {
+                return;
+            }
+        }
+
         if (target == null) {
+            target = howl(world);
+        }
+
+        ArrayList<Location> freeFields =
+                new ArrayList<>(world.getEmptySurroundingTiles(position));
+
+        if (freeFields.isEmpty()) {
             return;
         }
 
         Location bestField = position;
 
-        /* Finder et ledigt nabofelt tættere på målet */
-        for (Location field : world.getEmptySurroundingTiles(position)) {
-            if (distance(field, target) < distance(bestField, target)) {
-                bestField = field;
+        if (target != null) {
+            for (Location field : freeFields) {
+                if (distance(field, target) < distance(bestField, target)) {
+                    bestField = field;
+                }
             }
         }
 
-        if (bestField != position) {
-            world.move(this, bestField);
-            killCommand(world, bestField);
+        /* Takes a random step if no free tile is closer */
+        if (bestField == position) {
+            int index = (int) (Math.random() * freeFields.size());
+            bestField = freeFields.get(index);
         }
+
+        world.move(this, bestField);
+        killCommand(world, bestField);
     }
 
     @Override
@@ -59,8 +86,6 @@ public class Wolf extends Animal {
     }
 
 
-
-//wolfAge(); Ulve kan dø hvilket resulterer I at de fjernes fra verdenen
 
 //wolfHunt();  Ulve jager andre dyr og spiser dem for at opnå energi
 
@@ -105,7 +130,27 @@ public class Wolf extends Animal {
         hasPack = true;
         System.out.println("Flok A: " + this.inPackA);
     }
-//wolfEgg();
+    /**
+     * Spawns a pup in a nearby den belonging to this wolf's pack
+     * @param world the world where the pup is placed
+     */
+    private void wolfEgg(World world) {
+        Location position = world.getLocation(this);
+
+        for (Location field : world.getEmptySurroundingTiles(position)) {
+            Object onTile = world.getNonBlocking(field);
+
+            if (onTile instanceof WolfDen) {
+                WolfDen den = (WolfDen) onTile;
+                if (den.isInPackA() == inPackA) {
+                    Wolf pup = new Wolf();
+                    pup.joinPack(inPackA);
+                    spawnEgg(world, field, pup);
+                    return;
+                }
+            }
+        }
+    }
 
     /**
      * Builds a den under the wolf if its pack has no den and the tile has room
@@ -125,6 +170,24 @@ public class Wolf extends Animal {
         if (!world.containsNonBlocking(position)) {
             world.setTile(position, new WolfDen(inPackA));
         }
+    }
+
+    /**
+     * Finds the den belonging to this wolf's pack
+     * @param world the world to search
+     * @return the den location or null if the pack has no den
+     */
+    private Location findDen(World world) {
+        for (Object entity : world.getEntities().keySet()) {
+            if (entity instanceof WolfDen) {
+                WolfDen den = (WolfDen) entity;
+                if (den.isInPackA() == inPackA) {
+                    return world.getLocation(den);
+                }
+            }
+        }
+
+        return null;
     }
 
     /* Afgør kampen mellem to ulve fra forskellige flokke */
