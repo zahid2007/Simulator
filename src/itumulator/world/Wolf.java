@@ -49,10 +49,13 @@ public class Wolf extends Animal {
     public void spawnAnimal(World world, Location location) {
         super.spawnAnimal(world, location);
 
-        /* Leder efter en flok, når ulven er placeret */
+        /* Finder en flok hvis ulven ikke har en*/
         if (!hasPack) {
             howl(world);
         }
+
+        /* Bygger hulen efter ulven er placeret */
+        wolfDen(world);
     }
 
 
@@ -104,8 +107,25 @@ public class Wolf extends Animal {
     }
 //wolfEgg();
 
-//wolfHole();  Ulve
-    // /’bygger’ selv deres huler.
+    /**
+     * Builds a den under the wolf if its pack has no den and the tile has room
+     * @param world the world where the wolf can build a den
+     */
+    private void wolfDen(World world) {
+        for (Object entity : world.getEntities().keySet()) {
+            if (entity instanceof WolfDen) {
+                WolfDen den = (WolfDen) entity;
+                if (den.isInPackA() == inPackA) {
+                    return;
+                }
+            }
+        }
+
+        Location position = world.getLocation(this);
+        if (!world.containsNonBlocking(position)) {
+            world.setTile(position, new WolfDen(inPackA));
+        }
+    }
 
     /* Afgør kampen mellem to ulve fra forskellige flokke */
     private boolean killCommand(World world, Location position) {
@@ -128,7 +148,7 @@ public class Wolf extends Animal {
 
         return false;
     }
-//hinanden
+
 
 
 

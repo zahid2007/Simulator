@@ -7,12 +7,7 @@ import java.util.ArrayList;
 
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;
-import itumulator.world.Burrow;
-import itumulator.world.Location;
-import itumulator.world.Wolf;
-import itumulator.world.Bear;
-import itumulator.world.World;
-import itumulator.world.BerryBush;
+import itumulator.world.*;
 
 public class FileLoader {
 
@@ -32,6 +27,8 @@ public class FileLoader {
         // Registrerer dyrenes udseende
         p.setDisplayInformation(Wolf.class,
                 new DisplayInformation(Color.GRAY, "wolf"));
+        /* Viser ulvehulen */
+        p.setDisplayInformation(WolfDen.class, new DisplayInformation(Color.DARK_GRAY, "hole"));
 
         p.setDisplayInformation(Bear.class,
                 new DisplayInformation(Color.ORANGE, "bear"));
