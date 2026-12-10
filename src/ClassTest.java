@@ -288,14 +288,14 @@ public class ClassTest {
                         + " expected " + min + " to " + max);
     }
 
-                    /* THEME 3 */
+                             /* THEME 3 */
 
     /**
      * Checks the starting carcass count
      */
     @Test
     public void loadsT3_1a() throws FileNotFoundException {
-        World world = loadScenario("t3-1a.txt", 5);
+        World world = loadTheme2("t3-1a.txt", 5);
         assertCount(world, Carcass.class, 2, 5);
     }
 
@@ -304,7 +304,7 @@ public class ClassTest {
      */
     @Test
     public void loadsT3_1b() throws FileNotFoundException {
-        World world = loadScenario("t3-1b.txt", 8);
+        World world = loadTheme2("t3-1b.txt", 8);
         assertCount(world, Rabbit.class, 1, 2);
         assertCount(world, Wolf.class, 2, 2);
         assertCount(world, Bear.class, 1, 1);
@@ -315,7 +315,7 @@ public class ClassTest {
      */
     @Test
     public void loadsT3_1c() throws FileNotFoundException {
-        World world = loadScenario("t3-1c.txt", 8);
+        World world = loadTheme2("t3-1c.txt", 8);
         assertCount(world, Rabbit.class, 1, 2);
         assertCount(world, Wolf.class, 1, 1);
     }
@@ -325,7 +325,7 @@ public class ClassTest {
      */
     @Test
     public void loadsT3_2ab() throws FileNotFoundException {
-        World world = loadScenario("t3-2ab.txt", 12);
+        World world = loadTheme2("t3-2ab.txt", 12);
         assertCount(world, Rabbit.class, 2, 4);
         assertCount(world, Wolf.class, 2, 2);
         assertCount(world, Bear.class, 2, 2);
@@ -338,7 +338,7 @@ public class ClassTest {
      */
     @Test
     public void loadsTf3_1a() throws FileNotFoundException {
-        World world = loadScenario("tf3-1a.txt", 5);
+        World world = loadTheme2("tf3-1a.txt", 5);
         assertCount(world, Carcass.class, 5, 8);
     }
 
@@ -347,7 +347,7 @@ public class ClassTest {
      */
     @Test
     public void loadsTf3_2a() throws FileNotFoundException {
-        World world = loadScenario("tf3-2a.txt", 12);
+        World world = loadTheme2("tf3-2a.txt", 12);
         assertCount(world, Grass.class, 10, 10);
         assertCount(world, Rabbit.class, 5, 7);
         assertCount(world, Wolf.class, 4, 8);
@@ -358,7 +358,7 @@ public class ClassTest {
      */
     @Test
     public void loadsTf3_3ab() throws FileNotFoundException {
-        World world = loadScenario("tf3-3ab.txt", 12);
+        World world = loadTheme2("tf3-3ab.txt", 12);
         assertCount(world, Grass.class, 10, 10);
         assertCount(world, Rabbit.class, 5, 9);
         assertCount(world, Wolf.class, 5, 5);
