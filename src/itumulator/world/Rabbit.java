@@ -43,6 +43,9 @@ public class Rabbit extends Animal {
         if (food instanceof Grass) {
             world.delete(food);
             gainEnergy(1);
+            if (Math.random() < 0.10) {
+                rabbitEgg(world);
+            }
         } else {
             if (age >= 3) {
                 energyCost = 2;
