@@ -1,9 +1,7 @@
 import java.awt.Color;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;
-import itumulator.world.Burrow;
-import itumulator.world.Location;
-import itumulator.world.World;
+import itumulator.world.*;
 
 public class RabbitTestMain {
     public static void main(String[] args) {

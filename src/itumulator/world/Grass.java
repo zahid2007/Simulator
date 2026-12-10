@@ -1,11 +1,10 @@
+package itumulator.world;
+
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Random;
 
 import itumulator.simulator.Actor;
-import itumulator.world.NonBlocking;
-import itumulator.world.World;
-import itumulator.world.Location;
 import itumulator.executable.Program;
 import itumulator.executable.DisplayInformation;
 

@@ -1,5 +1,4 @@
-import itumulator.simulator.Actor;
-import itumulator.world.*;
+package itumulator.world;
 
 public class Rabbit extends Animal {
 
