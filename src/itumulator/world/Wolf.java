@@ -29,6 +29,10 @@ public class Wolf extends Animal {
             return;
         }
 
+        if (wolfHunt(world)) {
+            return;
+        }
+
         Location target = null;
 
         if (world.isNight()) {
@@ -87,7 +91,28 @@ public class Wolf extends Animal {
 
 
 
-//wolfHunt();  Ulve jager andre dyr og spiser dem for at opnå energi
+    /**
+     * Eats one portion of meat from a nearby carcass
+     * @param world the world where the wolf looks for food
+     * @return true if the wolf ate meat
+     */
+    private boolean wolfHunt(World world) {
+        Location position = world.getLocation(this);
+        Set<Location> fields = world.getSurroundingTiles(position);
+        fields.add(position);
+
+        for (Location field : fields) {
+            Object onTile = world.getNonBlocking(field);
+            if (onTile instanceof Carcass) {
+                Carcass carcass = (Carcass) onTile;
+                int eaten = carcass.eatMeat(world, 1);
+                gainEnergy(eaten);
+                return eaten > 0;
+            }
+        }
+
+        return false;
+    }
 
     private Location howl(World world) {
         Location position = world.getLocation(this);
