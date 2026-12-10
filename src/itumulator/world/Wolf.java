@@ -270,6 +270,10 @@ public class Wolf extends Animal {
 
         return nearest;
     }
-
+    // Ulven efterlader 15 kød
+    @Override
+    protected int getMeatAmount() {
+        return 15;
+    }
 
 }
