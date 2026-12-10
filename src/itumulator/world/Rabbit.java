@@ -59,8 +59,7 @@ public class Rabbit extends Animal {
         rabbitBurrow(world);
     }
 
-    //rabbitSpawn();Kaniner kan placeres på kortet når input filerne beskriver dette. Kaniner skal
-    //blot tilfældigt placeres
+
 
     //rabitEnergy(); Kaniners alder bestemmer hvor meget energi de har.
 
@@ -102,6 +101,7 @@ public class Rabbit extends Animal {
 
         if (burrow != null) {
             burrow.addAnimal(this);
+            System.out.println("Rabbits in this burrow: " + burrow.getAmountOfAnimals());
         }
     }
 

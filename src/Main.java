@@ -6,7 +6,7 @@ public class Main {
     public static void main(String[] args)
             throws FileNotFoundException {
 
-        Program p = FileLoader.load("data/t2-1c.txt");
+        Program p = FileLoader.load("data/t1-2cde.txt");
 
         p.show();
     }
