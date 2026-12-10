@@ -128,5 +128,9 @@ public class Rabbit extends Animal {
             world.move(this, bestField);
         }
     }
-
+    // Kaninen efterlader 5 kød
+    @Override
+    protected int getMeatAmount() {
+        return 5;
+    }
 }
