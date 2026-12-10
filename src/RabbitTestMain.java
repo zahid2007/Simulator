@@ -2,6 +2,8 @@ import java.awt.Color;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;
 import itumulator.world.*;
+import itumulator.world.Grass;
+import itumulator.world.Rabbit;
 
 public class RabbitTestMain {
     public static void main(String[] args) {
