@@ -174,18 +174,10 @@ public class FileLoader {
 
             } else if (type.equals("bear")) {
 
-<<<<<<< Updated upstream
-            // Læser resten af linjen for eventuelle koordinater
                 String coordinates = "";
                 if (sc.hasNextLine()) {
                     coordinates = sc.nextLine().trim();
                 }
-=======
-                // Læser resten af linjen for eventuelle koordinater
-                String coordinates = sc.hasNextLine()
-                        ? sc.nextLine().trim()
-                        : "";
->>>>>>> Stashed changes
 
                 // Tjekker om der er angivet en bestemt startplacering
                 if (coordinates.startsWith("(")) {
