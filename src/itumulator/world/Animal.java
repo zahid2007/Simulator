@@ -117,13 +117,19 @@ public abstract class Animal implements Actor {
     @Override
     public abstract void act(World world);
 
+    // Standardmængde af kød, som et dyr efterlader
+    protected int getMeatAmount() {
+        return 10;
+    }
+
+    // Dyret dør og efterlader et ådsel
     protected void die(World world) {
 
         Location position = world.getLocation(this);
 
         world.delete(this);
 
-        Carcass.addCarcass(world, position, 10);
+        Carcass.addCarcass(world, position, getMeatAmount());
     }
 
     /* Beregner afstanden mellem to felter når dyret kan gå diagonalt */

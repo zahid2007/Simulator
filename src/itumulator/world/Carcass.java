@@ -3,9 +3,12 @@ package itumulator.world;
 import itumulator.simulator.Actor;
 import java.util.ArrayList;
 import java.util.Random;
+import java.awt.Color;
+import itumulator.executable.DisplayInformation;
+import itumulator.executable.DynamicDisplayInformationProvider;
 
-public class Carcass implements Actor, NonBlocking {
-
+public class Carcass implements Actor, NonBlocking,
+        DynamicDisplayInformationProvider {
     // Mængden af kød i ådslet
     private int meat;
 
@@ -139,5 +142,19 @@ public class Carcass implements Actor, NonBlocking {
     // Returnerer ådslets alder
     public int getAge() {
         return age;
+    }
+    // Bestemmer ådslets udseende ud fra mængden af kød
+    @Override
+    public DisplayInformation getInformation() {
+
+        // Stort ådsel
+        if (meat > 5) {
+            return new DisplayInformation(Color.RED, "carcass");
+        }
+
+        // Lille ådsel
+        else {
+            return new DisplayInformation(Color.RED, "carcass-small");
+        }
     }
 }
