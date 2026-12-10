@@ -145,7 +145,10 @@ public class FileLoader {
             } else if (type.equals("bear")) {
 
             // Læser resten af linjen for eventuelle koordinater
-            String coordinates = sc.nextLine().trim();
+                String coordinates = "";
+                if (sc.hasNextLine()) {
+                    coordinates = sc.nextLine().trim();
+                }
 
             // Tjekker om der er angivet en bestemt startplacering
             if (coordinates.startsWith("(")) {
