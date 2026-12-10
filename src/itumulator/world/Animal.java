@@ -43,4 +43,11 @@ public abstract class Animal implements Actor {
         world.delete(this);
     }
     //spawn ådsel
+
+    /* Beregner afstanden mellem to felter når dyret kan gå diagonalt */
+    protected int distance(Location from, Location to) {
+        int dx = Math.abs(to.getX() - from.getX());
+        int dy = Math.abs(to.getY() - from.getY());
+        return Math.max(dx, dy);
+    }
 }

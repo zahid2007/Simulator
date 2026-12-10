@@ -14,14 +14,27 @@ public class Wolf extends Animal {
 
     @Override
     public void act(World world) {
-        /* Flytter ulven til et ledigt nabofelt */
         Location position = world.getLocation(this);
+        Location target = howl(world);
 
-        for (Location field : world.getEmptySurroundingTiles(position)) {
-            world.move(this, field);
+        /* Bliver stående hvis der ikke er andre ulve */
+        if (target == null) {
             return;
         }
 
+        Location bestField = position;
+
+        /* Finder det ledige nabofelt der bringer ulven tættest på målet */
+        for (Location field : world.getEmptySurroundingTiles(position)) {
+            if (distance(field, target) < distance(bestField, target)) {
+                bestField = field;
+            }
+        }
+
+        /* Flytter ulven hvis den kan komme tættere på */
+        if (bestField != position) {
+            world.move(this, bestField);
+        }
     }
 
     @Override
@@ -34,40 +47,48 @@ public class Wolf extends Animal {
         }
     }
 
-//wolfAge(); Ulve kan dø, hvilket resulterer I at de fjernes fra verdenen
+
+
+//wolfAge(); Ulve kan dø hvilket resulterer I at de fjernes fra verdenen
 
 //wolfHunt();  Ulve jager andre dyr og spiser dem for at opnå energi
 
-    private void howl(World world) {
+    private Location howl(World world) {
         Location position = world.getLocation(this);
 
-        /* Tæller de nye felter i hver ring. */
+        /* Søger én ring ad gangen fra ulvens position */
         for (int radius = 1; radius < world.getSize(); radius++) {
             Set<Location> ring = world.getSurroundingTiles(position, radius);
             ring.removeAll(world.getSurroundingTiles(position, radius - 1));
-            /* Tjekker hvert felt i ringen for en ulv. */
+
+            /* Leder efter en ulv på felterne i ringen */
             for (Location field : ring) {
                 Object onTile = world.getTile(field);
 
                 if (onTile instanceof Wolf) {
                     Wolf otherWolf = (Wolf) onTile;
 
-                    /* Tilslutter sig flokken og stopper søgningen. */
-                    if (otherWolf.hasPack) {
+                    /* Overtager kun flokken hvis ulven endnu ingen har */
+                    if (!hasPack) {
                         joinPack(otherWolf.inPackA);
-                        return;
                     }
+
+                    return field;
                 }
             }
-
         }
-        /* Vælger tilfældigt flok A eller B, hvis søgningen ikke fandt en flok */
-        joinPack(Math.random() < 0.5);
+
+        /* Vælger en tilfældig flok hvis ulven er alene og mangler en flok */
+        if (!hasPack) {
+            joinPack(Math.random() < 0.5);
+        }
+
+        return null;
     }
 //beskriver (på en enkelt linje) at der skal placeres flere ulve, bør disse automatisk være
 //i samme flok
 
-    /* Tildeler ulven en flok. */
+    /* Tildeler ulven en flok */
     public void joinPack(boolean inPackA) {
         this.inPackA = inPackA;
         hasPack = true;
