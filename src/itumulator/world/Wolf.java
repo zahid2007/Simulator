@@ -25,6 +25,29 @@ public class Wolf extends Animal {
 
         Location position = world.getLocation(this);
 
+        useEnergy(1);
+
+        if (killCommand(world, position)) {
+            if (world.contains(this) && getEnergy() <= 0) {
+                die(world);
+            }
+            return;
+        }
+
+        boolean hunted = false;
+        if (getEnergy() <= 5) {
+            hunted = wolfHunt(world);
+        }
+
+        if (getEnergy() <= 0) {
+            die(world);
+            return;
+        }
+
+        if (hunted) {
+            return;
+        }
+
         if (killCommand(world, position)) {
             return;
         }
@@ -45,7 +68,7 @@ public class Wolf extends Animal {
             }
         }
 
-        if (world.isDay()) {
+        if (world.isDay() && getEnergy() <= 5) {
             target = findNearestRabbit(world, position);
         }
 
@@ -110,7 +133,7 @@ public class Wolf extends Animal {
             if (onTile instanceof Carcass) {
                 Carcass carcass = (Carcass) onTile;
                 int eaten = carcass.eatMeat(world, 1);
-                gainEnergy(eaten);
+                gainEnergy(eaten *3);
                 return eaten > 0;
             }
         }
