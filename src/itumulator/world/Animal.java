@@ -14,9 +14,18 @@ public abstract class Animal implements Actor {
 
     }
 
-    protected void layEgg(){
-
+    /**
+     * Places the offspring on the selected tile if there is room
+     * @param world the world where the offspring is placed
+     * @param location the selected tile
+     * @param offspring the animal to place
+     */
+    protected void spawnEgg(World world, Location location, Animal offspring) {
+        if (world.isTileEmpty(location)) {
+            offspring.spawnAnimal(world, location);
+        }
     }
+
     protected int getEnergy(){
             return energy;
     }
