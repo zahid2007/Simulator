@@ -9,27 +9,57 @@ import itumulator.executable.DynamicDisplayInformationProvider;
 
 public class Carcass implements Actor, NonBlocking,
         DynamicDisplayInformationProvider {
+
     // Mængden af kød i ådslet
     private int meat;
 
     // Tæller tiden siden ådslet blev oprettet
     private int age;
 
+    // Ådslets oprindelige mængde kød
+    private int originalMeat;
+
+    // Svampen som eventuelt lever i ådslet
+    private Fungi fungi;
+
     // Konstruktør
     public Carcass(int meat) {
         this.meat = meat;
+        originalMeat = meat;
         age = 0;
+        fungi = null;
     }
 
     @Override
     public void act(World world) {
 
+        // Stopper hvis ådslet allerede er fjernet
+        if (!world.contains(this)) {
+            return;
+        }
+
         // Ådslet bliver ældre
         age++;
 
-        // Mister ét kød hvert femte simulationstrin
-        if (age % 5 == 0) {
-            meat--;
+        // 1 % sandsynlighed for at en svamp opstår
+        if (!hasFungi() && Math.random() < 0.01) {
+            addFungi();
+        }
+
+        // Ådsler med svampe nedbrydes hurtigere
+        if (hasFungi()) {
+
+            // Mister ét kød hvert andet simulationstrin
+            if (age % 2 == 0) {
+                meat--;
+            }
+
+        } else {
+
+            // Mister ét kød hvert femte simulationstrin
+            if (age % 5 == 0) {
+                meat--;
+            }
         }
 
         // Fjerner ådslet, hvis der ikke er mere kød
@@ -38,8 +68,15 @@ public class Carcass implements Actor, NonBlocking,
         }
     }
 
-    // Placerer ådsler tilfældigt fra inputfiler
+    // Placerer almindelige ådsler fra inputfiler
     public static void spawnCarcass(World world, int amount) {
+
+        spawnCarcass(world, amount, false);
+    }
+
+    // Placerer ådsler med eller uden svampe
+    public static void spawnCarcass(World world, int amount,
+                                    boolean withFungi) {
 
         Random r = new Random();
 
@@ -72,7 +109,14 @@ public class Carcass implements Actor, NonBlocking,
             int index = r.nextInt(freeLocations.size());
             Location loc = freeLocations.remove(index);
 
-            world.setTile(loc, new Carcass(10));
+            Carcass carcass = new Carcass(10);
+
+            // Tilføjer svamp hvis inputfilen beskriver det
+            if (withFungi) {
+                carcass.addFungi();
+            }
+
+            world.setTile(loc, carcass);
         }
     }
 
@@ -88,7 +132,10 @@ public class Carcass implements Actor, NonBlocking,
             if (object instanceof Carcass) {
 
                 Carcass carcass = (Carcass) object;
+
                 carcass.meat += meat;
+                carcass.originalMeat += meat;
+
                 return;
             }
 
@@ -98,18 +145,53 @@ public class Carcass implements Actor, NonBlocking,
                 world.delete(object);
             }
 
-            // Undgår at slette huler og bærbuske
+            // Hvis feltet indeholder en hule, busk eller svamp
             else {
+
+                // Finder et ledigt nabofelt til ådslet
+                for (Location field : world.getSurroundingTiles(loc)) {
+
+                    if (world.isTileEmpty(field)
+                            && !world.containsNonBlocking(field)) {
+
+                        world.setTile(field, new Carcass(meat));
+                        return;
+                    }
+                }
+
+                // Hvis ingen nabofelter er ledige,
+                // undersøges om der ligger græs på et nabofelt
+                for (Location field : world.getSurroundingTiles(loc)) {
+
+                    if (world.isTileEmpty(field)
+                            && world.containsNonBlocking(field)) {
+
+                        Object neighbour = world.getNonBlocking(field);
+
+                        if (neighbour instanceof Grass) {
+
+                            world.delete(neighbour);
+                            world.setTile(field, new Carcass(meat));
+                            return;
+                        }
+                    }
+                }
+
                 return;
             }
         }
 
-        // Placerer ådslet på feltet
+        // Placerer ådslet på feltet hvor dyret døde
         world.setTile(loc, new Carcass(meat));
     }
 
     // Kaldes når et dyr spiser af ådslet
     public int eatMeat(World world, int amount) {
+
+        // Undgår ugyldige mængder
+        if (amount <= 0 || !world.contains(this)) {
+            return 0;
+        }
 
         int eaten = amount;
 
@@ -129,9 +211,36 @@ public class Carcass implements Actor, NonBlocking,
         return eaten;
     }
 
+    // K3-2a: Undersøger om ådslet indeholder en svamp
+    public boolean hasFungi() {
+
+        return fungi != null;
+    }
+
+    // K3-2a: Tilføjer en svamp til ådslet
+    public void addFungi() {
+
+        if (!hasFungi()) {
+
+            // Svampens levetid afhænger af ådslets størrelse
+            fungi = new Fungi(originalMeat);
+        }
+    }
+
     // Fjerner ådslet fra verdenen
     private void removeCarcass(World world) {
+
+        // Gemmer ådslets placering
+        Location position = world.getLocation(this);
+
+        // Fjerner ådslet
         world.delete(this);
+
+        // Placerer svampen, hvis ådslet indeholdt en
+        if (hasFungi()) {
+
+            world.setTile(position, fungi);
+        }
     }
 
     // Returnerer den resterende mængde kød
@@ -143,6 +252,7 @@ public class Carcass implements Actor, NonBlocking,
     public int getAge() {
         return age;
     }
+
     // Bestemmer ådslets udseende ud fra mængden af kød
     @Override
     public DisplayInformation getInformation() {
