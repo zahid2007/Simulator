@@ -20,7 +20,8 @@ public class Rabbit extends Animal {
             age++;
         }
 
-        if (!world.isDay()) {
+        if (world.isNight()) {
+            returnToBurrow(world);
             return;
         }
 
@@ -64,7 +65,18 @@ public class Rabbit extends Animal {
 
     //rabbitAge();Kaniner kan dø, hvilket resulterer I at de fjernes fra verdenen.
 
-    //rabbitEgg();
+    /**
+     * Spawns a young rabbit on a free neighboring tile
+     * @param world the world where the young rabbit is placed
+     */
+    private void rabbitEgg(World world) {
+        Location position = world.getLocation(this);
+
+        for (Location field : world.getEmptySurroundingTiles(position)) {
+            spawnEgg(world, field, new Rabbit());
+            return;
+        }
+    }
 
     /**
      * Joins or builds a rabbit burrow on the current tile
@@ -90,7 +102,28 @@ public class Rabbit extends Animal {
         }
     }
 
-    //returnToBurrow(); Kaniner søger mod deres huller2 når det bliver aften, hvor de sover. Det er ikke
-    //et krav at kaniner når hen til deres huller.
+    /**
+     * Moves the rabbit one step closer to its burrow
+     * @param world the world where the rabbit moves
+     */
+    private void returnToBurrow(World world) {
+        if (burrow == null) {
+            return;
+        }
+
+        Location position = world.getLocation(this);
+        Location target = world.getLocation(burrow);
+        Location bestField = position;
+
+        for (Location field : world.getEmptySurroundingTiles(position)) {
+            if (distance(field, target) < distance(bestField, target)) {
+                bestField = field;
+            }
+        }
+
+        if (bestField != position) {
+            world.move(this, bestField);
+        }
+    }
 
 }
