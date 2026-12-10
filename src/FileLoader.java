@@ -31,6 +31,7 @@ public class FileLoader {
                 new DisplayInformation(Color.GRAY, "wolf"));
         /* Viser ulvehulen */
         p.setDisplayInformation(WolfDen.class, new DisplayInformation(Color.DARK_GRAY, "hole"));
+        p.setDisplayInformation(Burrow.class, new DisplayInformation(Color.DARK_GRAY, "hole"));
 
         p.setDisplayInformation(Bear.class,
                 new DisplayInformation(Color.ORANGE, "bear"));
@@ -38,6 +39,8 @@ public class FileLoader {
                 new DisplayInformation(Color.GREEN, "bush-berries"));
         p.setDisplayInformation(Carcass.class,
                 new DisplayInformation(Color.RED, "carcass"));
+        p.setDisplayInformation(Rabbit.class,
+                new DisplayInformation(Color.WHITE, "rabbit-large"));
 
         boolean nextPackIsA = true;
 
@@ -113,6 +116,31 @@ public class FileLoader {
 
                 /* Skifter flok til næste ulvelinje */
                 nextPackIsA = !nextPackIsA;
+
+            } else if (type.equals("rabbit")) {
+                World world = p.getWorld();
+                ArrayList<Location> freeLocations = new ArrayList<>();
+
+                /* Finds tiles where a rabbit can stand */
+                for (int x = 0; x < world.getSize(); x++) {
+                    for (int y = 0; y < world.getSize(); y++) {
+                        Location field = new Location(x, y);
+                        if (world.isTileEmpty(field)) {
+                            freeLocations.add(field);
+                        }
+                    }
+                }
+
+                if (amount > freeLocations.size()) {
+                    throw new IllegalArgumentException("Not enough free tiles for the rabbits");
+                }
+
+                /* Places each rabbit on a different random tile */
+                for (int i = 0; i < amount; i++) {
+                    int index = r.nextInt(freeLocations.size());
+                    Location field = freeLocations.remove(index);
+                    new Rabbit().spawnAnimal(world, field);
+                }
 
             } else if (type.equals("bear")) {
 

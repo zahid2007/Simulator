@@ -45,6 +45,10 @@ public class Wolf extends Animal {
             }
         }
 
+        if (world.isDay()) {
+            target = findNearestRabbit(world, position);
+        }
+
         if (target == null) {
             target = howl(world);
         }
@@ -246,7 +250,26 @@ public class Wolf extends Animal {
         return false;
     }
 
+    /**
+     * Finds the nearest rabbit on the map
+     * @param world the world where the wolf hunts
+     * @param position the current position of the wolf
+     * @return the rabbit location or null if no rabbit is on the map
+     */
+    private Location findNearestRabbit(World world, Location position) {
+        Location nearest = null;
 
+        for (Object entity : world.getEntities().keySet()) {
+            if (entity instanceof Rabbit && world.isOnTile(entity)) {
+                Location field = world.getLocation(entity);
+                if (nearest == null || distance(position, field) < distance(position, nearest)) {
+                    nearest = field;
+                }
+            }
+        }
+
+        return nearest;
+    }
 
 
 }
