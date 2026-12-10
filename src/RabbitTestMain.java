@@ -5,20 +5,26 @@ import itumulator.world.*;
 import itumulator.world.Grass;
 import itumulator.world.Rabbit;
 
-public class RabbitTestMain {
-    public static void main(String[] args) {
-        Program p = new Program(5, 800, 75);
-        World world = p.getWorld();
-        Location field = new Location(2, 2);
+public static void main(String[] args) {
+    Program p = new Program(5, 800, 75);
+    World world = p.getWorld();
 
-        p.setDisplayInformation(Grass.class, new DisplayInformation(Color.GREEN, "grass"));
-        p.setDisplayInformation(Rabbit.class, new DisplayInformation(Color.WHITE, "rabbit-large"));
-        p.setDisplayInformation(Burrow.class, new DisplayInformation(Color.DARK_GRAY, "hole"));
+    p.setDisplayInformation(Grass.class, new DisplayInformation(Color.GREEN, "grass"));
+    p.setDisplayInformation(Rabbit.class, new DisplayInformation(Color.WHITE, "rabbit-large"));
+    p.setDisplayInformation(Burrow.class, new DisplayInformation(Color.DARK_GRAY, "hole"));
 
-        world.setTile(new Location(3, 2), new Grass());
-        new Rabbit().spawnAnimal(world, field);
+    Location home = new Location(2, 2);
+    Location food = new Location(3, 2);
 
+    world.setTile(home, new Grass());
+    world.setTile(food, new Grass());
 
-        p.show();
-    }
+    Rabbit rabbit = new Rabbit();
+    rabbit.spawnAnimal(world, home);
+
+    rabbit.act(world);
+    rabbit.act(world);
+    world.setNight();
+
+    p.show();
 }
