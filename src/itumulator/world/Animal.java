@@ -39,6 +39,75 @@ public abstract class Animal implements Actor {
     protected void eat(){
         gainEnergy(1);
     }
+    // Dyret spiser bær fra en bærbusk
+    protected void eatBerry(World world) {
+
+        Location position = world.getLocation(this);
+
+        if (world.containsNonBlocking(position)) {
+
+            Object food = world.getNonBlocking(position);
+
+            if (food instanceof BerryBush) {
+
+                BerryBush bush = (BerryBush) food;
+
+                // Tjekker om busken har bær
+                if (bush.hasBerries()) {
+
+                    bush.eatBerries();
+
+                    // Bær giver 2 energi
+                    gainEnergy(5);
+                }
+            }
+        }
+    }
+    // Dyret spiser kød fra et ådsel
+    protected void eatCarcass(World world) {
+
+        Location position = world.getLocation(this);
+
+        // Tjekker om der findes et NonBlocking-objekt
+        if (world.containsNonBlocking(position)) {
+
+            Object food = world.getNonBlocking(position);
+
+            // Tjekker om objektet er et ådsel
+            if (food instanceof Carcass) {
+
+                Carcass carcass = (Carcass) food;
+
+                // Spiser op til 5 kød fra ådslet
+                int eaten = carcass.eatMeat(world, 10);
+
+                // Dyret får energi svarende til kødet
+                gainEnergy(eaten);
+            }
+        }
+    }
+    // Dyret spiser græs
+    protected void eatGrass(World world) {
+
+        // Henter dyrets nuværende placering
+        Location position = world.getLocation(this);
+
+        // Tjekker om der findes et NonBlocking-objekt
+        if (world.containsNonBlocking(position)) {
+
+            Object food = world.getNonBlocking(position);
+
+            // Tjekker om objektet er græs
+            if (food instanceof Grass) {
+
+                // Fjerner græsset fra verdenen
+                world.delete(food);
+
+                // Dyret får energi fra græsset
+                gainEnergy(2);
+            }
+        }
+    }
 
     /* Placerer dyret på det valgte felt. */
     public void spawnAnimal(World world, Location location) {
@@ -49,9 +118,13 @@ public abstract class Animal implements Actor {
     public abstract void act(World world);
 
     protected void die(World world) {
+
+        Location position = world.getLocation(this);
+
         world.delete(this);
+
+        Carcass.addCarcass(world, position, 10);
     }
-    //spawn ådsel
 
     /* Beregner afstanden mellem to felter når dyret kan gå diagonalt */
     protected int distance(Location from, Location to) {

@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;
 import itumulator.world.*;
+import itumulator.world.Carcass;
+import itumulator.world.Grass;
 
 public class FileLoader {
 
@@ -34,6 +36,8 @@ public class FileLoader {
                 new DisplayInformation(Color.ORANGE, "bear"));
         p.setDisplayInformation(BerryBush.class,
                 new DisplayInformation(Color.GREEN, "bush-berries"));
+        p.setDisplayInformation(Carcass.class,
+                new DisplayInformation(Color.RED, "carcass"));
 
         boolean nextPackIsA = true;
 
@@ -72,6 +76,11 @@ public class FileLoader {
             } else if (type.equals("burrow")) {
 
                 Burrow.spawnBurrow(p.getWorld(), amount);
+            } else if (type.equals("carcass")) {
+
+                Carcass.spawnCarcass(p.getWorld(), amount);
+
+
 
             } else if (type.equals("wolf")) {
                 World world = p.getWorld();
