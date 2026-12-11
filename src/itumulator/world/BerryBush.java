@@ -6,27 +6,30 @@ import java.util.Random;
 
 public class BerryBush implements Actor, NonBlocking {
 
-    // Fortæller om busken har bær
+    /* Tracks whether the bush has berries */
     private boolean hasBerries;
 
-    // Tæller tiden siden bærrene blev spist
+    /* Counts the simulation steps since the berries were eaten */
     private int regrowthTime;
 
-    // Konstruktør
+    /**
+     * Creates a bush with berries available
+     */
     public BerryBush() {
         hasBerries = true;
         regrowthTime = 0;
     }
 
-    // Kaldes ved hvert simulationstrin
+    /**
+     * Regrows berries after ten simulation steps
+     * @param world the world where the bush grows
+     */
     @Override
     public void act(World world) {
 
-        // Hvis busken ikke har bær, begynder de at gro tilbage
         if (!hasBerries) {
             regrowthTime++;
 
-            // Efter 10 simulationstrin er bærrene vokset tilbage
             if (regrowthTime >= 10) {
                 hasBerries = true;
                 regrowthTime = 0;
@@ -34,18 +37,27 @@ public class BerryBush implements Actor, NonBlocking {
         }
     }
 
-    // Undersøger om busken har bær
+    /**
+     * Checks whether the bush has berries
+     * @return true if berries are available
+     */
     public boolean hasBerries() {
         return hasBerries;
     }
 
-    // Kaldes når en bjørn spiser bærrene
+    /**
+     * Removes the berries and resets the regrowth timer
+     */
     public void eatBerries() {
         hasBerries = false;
         regrowthTime = 0;
     }
 
-    // Placerer bærbuske tilfældigt i verdenen
+    /**
+     * Places berry bushes on random free tiles until the requested count is reached or there is no more room
+     * @param world the world where the bushes are placed
+     * @param amount the requested number of bushes
+     */
     public static void spawnBerryBush(World world, int amount) {
 
         Random r = new Random();
@@ -54,7 +66,7 @@ public class BerryBush implements Actor, NonBlocking {
 
         int size = world.getSize();
 
-        // Finder alle ledige felter i verdenen
+        /* Collects tiles with both slots free */
         for (int x = 0; x < size; x++) {
             for (int y = 0; y < size; y++) {
 
@@ -68,7 +80,7 @@ public class BerryBush implements Actor, NonBlocking {
             }
         }
 
-        // Placerer det ønskede antal buske
+        /* Chooses a different random tile for each bush */
         for (int i = 0; i < amount; i++) {
 
             if (freeLocations.isEmpty()) {

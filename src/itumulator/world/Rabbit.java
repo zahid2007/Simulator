@@ -2,12 +2,17 @@ package itumulator.world;
 
 public class Rabbit extends Animal {
 
+    /* The age of the rabbit in simulation days */
     private int age = 0;
+
+    /* The energy spent on a daytime turn without food */
     int energyCost = 1;
+
+    /* The burrow assigned to the rabbit */
     private Burrow burrow;
 
     /**
-     * Looks for grass during the day and dies if it runs out of energy
+     * Handles aging feeding reproduction and burrow behavior for one simulation step
      * @param world the world where the rabbit acts
      */
     @Override
@@ -16,6 +21,7 @@ public class Rabbit extends Animal {
             return;
         }
 
+        /* Increases the age at the end of each simulation day */
         if (world.getCurrentTime() == World.getTotalDayDuration() - 1) {
             age++;
         }
@@ -28,7 +34,7 @@ public class Rabbit extends Animal {
         Location position = world.getLocation(this);
         Object food = world.getNonBlocking(position);
 
-        /* Looks for grass */
+        /* Moves toward grass if there is none on the current tile */
         if (!(food instanceof Grass)) {
             moveTowardGrass(world);
             food = world.getNonBlocking(world.getLocation(this));
@@ -37,10 +43,13 @@ public class Rabbit extends Animal {
         if (food instanceof Grass) {
             world.delete(food);
             gainEnergy(1);
+
+            /* Gives the rabbit a ten percent chance of reproducing after eating */
             if (Math.random() < 0.10) {
                 rabbitEgg(world);
             }
         } else {
+            /* Increases the energy cost from age three */
             if (age >= 3) {
                 energyCost = 2;
             }
@@ -61,6 +70,7 @@ public class Rabbit extends Animal {
         Location position = world.getLocation(this);
         Location target = null;
 
+        /* Searches the whole map for the nearest available grass tile */
         for (Location field : world.getSurroundingTiles(position, world.getSize())) {
             if (world.isTileEmpty(field) && world.getNonBlocking(field) instanceof Grass) {
                 if (target == null || distance(position, field) < distance(position, target)) {
@@ -75,6 +85,7 @@ public class Rabbit extends Animal {
 
         Location bestField = position;
 
+        /* Chooses the free neighboring tile that brings the rabbit closest to the target */
         for (Location field : world.getEmptySurroundingTiles(position)) {
             if (distance(field, target) < distance(bestField, target)) {
                 bestField = field;
@@ -85,14 +96,6 @@ public class Rabbit extends Animal {
             world.move(this, bestField);
         }
     }
-
-
-
-    //rabitEnergy(); Kaniners alder bestemmer hvor meget energi de har.
-
-
-
-
 
     /**
      * Spawns a young rabbit on a free neighboring tile
@@ -108,7 +111,7 @@ public class Rabbit extends Animal {
     }
 
     /**
-     * Joins the nearest rabbit burrow or digs one if none exists
+     * Joins the nearest rabbit burrow or digs one if none exists and there is room
      * @param world the world where the rabbit looks for a burrow
      */
     private void rabbitBurrow(World world) {
@@ -119,6 +122,7 @@ public class Rabbit extends Animal {
         Location position = world.getLocation(this);
         int nearestDistance = world.getSize();
 
+        /* Finds the nearest burrow available to rabbits */
         for (Object entity : world.getEntities().keySet()) {
             if (entity instanceof Burrow && !(entity instanceof WolfDen)) {
                 Burrow existingBurrow = (Burrow) entity;
@@ -142,7 +146,7 @@ public class Rabbit extends Animal {
     }
 
     /**
-     * Moves the rabbit one step closer to its burrow
+     * Moves the rabbit one step closer to its burrow if a closer tile is free
      * @param world the world where the rabbit moves
      */
     private void returnToBurrow(World world) {
@@ -164,7 +168,11 @@ public class Rabbit extends Animal {
             world.move(this, bestField);
         }
     }
-    // Kaninen efterlader 5 kød
+
+    /**
+     * Returns the amount of meat the rabbit leaves on death
+     * @return five units of meat
+     */
     @Override
     protected int getMeatAmount() {
         return 5;

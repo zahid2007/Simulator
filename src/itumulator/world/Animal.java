@@ -8,10 +8,11 @@ public abstract class Animal implements Actor {
 
     private int energy;
 
-
-    public Animal(){
+    /**
+     * Creates an animal with ten units of energy
+     */
+    public Animal() {
         energy = 10;
-
     }
 
     /**
@@ -26,20 +27,41 @@ public abstract class Animal implements Actor {
         }
     }
 
-    protected int getEnergy(){
-            return energy;
+    /**
+     * Returns the current energy of the animal
+     * @return the current energy
+     */
+    protected int getEnergy() {
+        return energy;
     }
-    protected void gainEnergy(int amount){
-         energy = energy + amount;
+
+    /**
+     * Increases the energy of the animal
+     * @param amount the amount of energy to add
+     */
+    protected void gainEnergy(int amount) {
+        energy = energy + amount;
     }
-    protected void useEnergy(int cost){
+
+    /**
+     * Decreases the energy of the animal
+     * @param cost the amount of energy to subtract
+     */
+    protected void useEnergy(int cost) {
         energy = energy - cost;
     }
 
-    protected void eat(){
+    /**
+     * Gives the animal one unit of energy
+     */
+    protected void eat() {
         gainEnergy(1);
     }
-    // Dyret spiser bær fra en bærbusk
+
+    /**
+     * Eats available berries on the current tile and gains five energy
+     * @param world the world where the animal looks for berries
+     */
     protected void eatBerry(World world) {
 
         Location position = world.getLocation(this);
@@ -52,77 +74,88 @@ public abstract class Animal implements Actor {
 
                 BerryBush bush = (BerryBush) food;
 
-                // Tjekker om busken har bær
+                /* Checks whether the bush has berries */
                 if (bush.hasBerries()) {
 
                     bush.eatBerries();
-
-                    // Bær giver 2 energi
                     gainEnergy(5);
                 }
             }
         }
     }
-    // Dyret spiser kød fra et ådsel
+
+    /**
+     * Eats up to ten units of meat from a carcass on the current tile
+     * @param world the world where the animal looks for a carcass
+     */
     protected void eatCarcass(World world) {
 
         Location position = world.getLocation(this);
 
-        // Tjekker om der findes et NonBlocking-objekt
         if (world.containsNonBlocking(position)) {
 
             Object food = world.getNonBlocking(position);
 
-            // Tjekker om objektet er et ådsel
             if (food instanceof Carcass) {
 
                 Carcass carcass = (Carcass) food;
-
-                // Spiser op til 5 kød fra ådslet
                 int eaten = carcass.eatMeat(world, 10);
 
-                // Dyret får energi svarende til kødet
+                /* Adds energy equal to the amount of meat eaten */
                 gainEnergy(eaten);
             }
         }
     }
-    // Dyret spiser græs
+
+    /**
+     * Eats grass on the current tile and gains two energy
+     * @param world the world where the animal looks for grass
+     */
     protected void eatGrass(World world) {
 
-        // Henter dyrets nuværende placering
         Location position = world.getLocation(this);
 
-        // Tjekker om der findes et NonBlocking-objekt
         if (world.containsNonBlocking(position)) {
 
             Object food = world.getNonBlocking(position);
 
-            // Tjekker om objektet er græs
             if (food instanceof Grass) {
 
-                // Fjerner græsset fra verdenen
+                /* Removes the grass after it is eaten */
                 world.delete(food);
-
-                // Dyret får energi fra græsset
                 gainEnergy(2);
             }
         }
     }
 
-    /* Placerer dyret på det valgte felt. */
+    /**
+     * Places the animal on the selected tile
+     * @param world the world where the animal is placed
+     * @param location the selected tile
+     */
     public void spawnAnimal(World world, Location location) {
         world.setTile(location, this);
     }
 
+    /**
+     * Defines the behavior of the animal for one simulation step
+     * @param world the world where the animal acts
+     */
     @Override
     public abstract void act(World world);
 
-    // Standardmængde af kød, som et dyr efterlader
+    /**
+     * Returns the default amount of meat left by the animal on death
+     * @return the default amount of meat
+     */
     protected int getMeatAmount() {
         return 10;
     }
 
-    // Dyret dør og efterlader et ådsel
+    /**
+     * Removes the animal from the world and requests a carcass at its position
+     * @param world the world where the animal dies
+     */
     protected void die(World world) {
 
         Location position = world.getLocation(this);
@@ -132,7 +165,12 @@ public abstract class Animal implements Actor {
         Carcass.addCarcass(world, position, getMeatAmount());
     }
 
-    /* Beregner afstanden mellem to felter når dyret kan gå diagonalt */
+    /**
+     * Calculates the distance between two tiles when diagonal steps are allowed
+     * @param from the starting tile
+     * @param to the destination tile
+     * @return the larger of the horizontal and vertical distances
+     */
     protected int distance(Location from, Location to) {
         int dx = Math.abs(to.getX() - from.getX());
         int dy = Math.abs(to.getY() - from.getY());

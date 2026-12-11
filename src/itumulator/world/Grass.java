@@ -12,83 +12,80 @@ public class Grass implements Actor, NonBlocking {
 
     private Random r = new Random();
 
-    // Planter et bestemt antal græsobjekter tilfældigt i verdenen
+    /**
+     * Plants the requested amount of grass on random free tiles
+     * @param p the program containing the world and display settings
+     * @param amount the number of grass objects to plant
+     * @throws IllegalArgumentException if there are too few free tiles
+     */
     public static void grassPlant(Program p, int amount) {
 
-        // Henter verdenen og dens størrelse
         World world = p.getWorld();
         int size = world.getSize();
         Random r = new Random();
 
-        // Opretter en liste til alle ledige felter
         ArrayList<Location> freeLocations = new ArrayList<>();
 
-        // Gennemgår alle koordinater i verdenen
+        /* Collects tiles with both slots free */
         for (int x = 0; x < size; x++) {
             for (int y = 0; y < size; y++) {
 
                 Location loc = new Location(x, y);
 
-                // Tjekker om feltet er ledigt,
-                // og om der allerede ligger et NonBlocking-objekt
                 if (world.isTileEmpty(loc)
                         && !world.containsNonBlocking(loc)) {
 
-                    // Tilføjer det ledige felt til listen
                     freeLocations.add(loc);
                 }
             }
         }
 
-        // Sikrer at der er plads til det ønskede antal græsobjekter
+        /* Checks that there is room before planting any grass */
         if (amount > freeLocations.size()) {
             throw new IllegalArgumentException(
                     "Not enough space for grass");
         }
 
-        // Gentager placeringen indtil det ønskede antal er plantet
         for (int i = 0; i < amount; i++) {
 
-            // Vælger et tilfældigt indeks fra listen
             int index = r.nextInt(freeLocations.size());
 
-            // Henter og fjerner feltet fra listen,
-            // så det samme felt ikke kan vælges igen
+            /* Removes the selected tile so it cannot be picked again */
             Location loc = freeLocations.remove(index);
 
-            // Opretter og placerer et nyt græsobjekt
             world.setTile(loc, new Grass());
         }
 
-        // Bestemmer hvordan græs skal vises i simulationen
+        /* Registers the appearance of grass in the simulation */
         p.setDisplayInformation(Grass.class,
                 new DisplayInformation(Color.green, "grass"));
     }
 
-    // Kaldes automatisk ved hvert simulationstrin
+    /**
+     * Attempts to spread grass with a five percent chance per simulation step
+     * @param world the world where the grass grows
+     */
     @Override
     public void act(World world) {
 
-        // Græsset har 5 % sandsynlighed for at forsøge at sprede sig
         if (r.nextInt(100) < 5) {
             spread(world);
         }
     }
 
-    // Spreder græsset til et tilfældigt ledigt nabofelt
+    /**
+     * Plants new grass on a random free neighboring tile if one is available
+     * @param world the world where the grass spreads
+     */
     private void spread(World world) {
 
-        // Finder græsobjektets nuværende placering
         Location current = world.getLocation(this);
 
-        // Opretter en liste til ledige omkringliggende felter
         ArrayList<Location> freeLocations = new ArrayList<>();
 
-        // Gennemgår alle omkringliggende felter
+        /* Collects neighboring tiles with both slots free */
         for (Location loc : world.getSurroundingTiles(current)) {
 
-            // Tjekker om feltet er ledigt og ikke indeholder
-            // græs eller andre NonBlocking-objekter
             if (world.isTileEmpty(loc)
                     && !world.containsNonBlocking(loc)) {
 
@@ -96,15 +93,13 @@ public class Grass implements Actor, NonBlocking {
             }
         }
 
-        // Sikrer at der er mindst ét ledigt felt
         if (!freeLocations.isEmpty()) {
 
-            // Vælger et tilfældigt ledigt felt
+            /* Picks a random tile from the available neighbors */
             int index = r.nextInt(freeLocations.size());
 
             Location newLocation = freeLocations.get(index);
 
-            // Spreder græsset ved at oprette et nyt græsobjekt
             world.setTile(newLocation, new Grass());
         }
     }

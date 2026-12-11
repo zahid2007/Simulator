@@ -7,14 +7,14 @@ import java.util.Set;
 
 public class Wolf extends Animal {
 
-    /* true betyder flok A, false betyder flok B */
+    /* True means pack A and false means pack B */
     private boolean inPackA;
 
-    /* Om ulven har fået tildelt en flok */
+    /* Tracks whether the wolf has been assigned to a pack */
     private boolean hasPack;
 
     /**
-     * Handles combat reproduction and movement for one simulation step
+     * Handles energy combat hunting reproduction and movement for one simulation step
      * @param world the world where the wolf acts
      */
     @Override
@@ -103,25 +103,28 @@ public class Wolf extends Animal {
         killCommand(world, bestField);
     }
 
+    /**
+     * Places the wolf and handles pack assignment and den construction
+     * @param world the world where the wolf is placed
+     * @param location the selected starting tile
+     */
     @Override
     public void spawnAnimal(World world, Location location) {
         super.spawnAnimal(world, location);
 
-        /* Finder en flok hvis ulven ikke har en*/
+        /* Finds a pack if the wolf has not been assigned to one */
         if (!hasPack) {
             howl(world);
         }
 
-        /* Bygger hulen efter ulven er placeret */
+        /* Attempts to build a den after the wolf has been placed */
         wolfDen(world);
     }
-
-
 
     /**
      * Eats from a nearby carcass or kills a neighboring rabbit
      * @param world the world where the wolf hunts
-     * @return true if the wolf ate or killed a rabbit
+     * @return true if the wolf ate meat or killed a rabbit
      */
     private boolean wolfHunt(World world) {
         Location position = world.getLocation(this);
@@ -133,7 +136,7 @@ public class Wolf extends Animal {
             if (onTile instanceof Carcass) {
                 Carcass carcass = (Carcass) onTile;
                 int eaten = carcass.eatMeat(world, 1);
-                gainEnergy(eaten *3);
+                gainEnergy(eaten * 3);
                 return eaten > 0;
             }
         }
@@ -150,22 +153,27 @@ public class Wolf extends Animal {
         return false;
     }
 
+    /**
+     * Finds the nearest other wolf and assigns a pack if needed
+     * @param world the world where the wolf searches
+     * @return the location of the nearest other wolf or null if none is found
+     */
     private Location howl(World world) {
         Location position = world.getLocation(this);
 
-        /* Søger én ring ad gangen fra ulvens position */
+        /* Searches one ring at a time around the current position */
         for (int radius = 1; radius < world.getSize(); radius++) {
             Set<Location> ring = world.getSurroundingTiles(position, radius);
             ring.removeAll(world.getSurroundingTiles(position, radius - 1));
 
-            /* Leder efter en ulv på felterne i ringen */
+            /* Searches the tiles in the current ring for another wolf */
             for (Location field : ring) {
                 Object onTile = world.getTile(field);
 
                 if (onTile instanceof Wolf) {
                     Wolf otherWolf = (Wolf) onTile;
 
-                    /* Overtager kun flokken hvis ulven endnu ingen har */
+                    /* Joins the other wolf pack if no pack has been assigned */
                     if (!hasPack) {
                         joinPack(otherWolf.inPackA);
                     }
@@ -175,24 +183,28 @@ public class Wolf extends Animal {
             }
         }
 
-        /* Vælger en tilfældig flok hvis ulven er alene og mangler en flok */
+        /* Chooses a random pack if the wolf is alone and has no pack */
         if (!hasPack) {
             joinPack(Math.random() < 0.5);
         }
 
         return null;
     }
-//beskriver (på en enkelt linje) at der skal placeres flere ulve, bør disse automatisk være
-//i samme flok
 
-    /* Tildeler ulven en flok */
+    /* Wolves placed from one input line are assigned to the same pack */
+
+    /**
+     * Assigns the wolf to a pack
+     * @param inPackA true for pack A or false for pack B
+     */
     public void joinPack(boolean inPackA) {
         this.inPackA = inPackA;
         hasPack = true;
         System.out.println("Flok A: " + this.inPackA);
     }
+
     /**
-     * Spawns a pup in a nearby den belonging to this wolf's pack
+     * Spawns a pup in a free neighboring den belonging to the same pack
      * @param world the world where the pup is placed
      */
     private void wolfEgg(World world) {
@@ -200,7 +212,6 @@ public class Wolf extends Animal {
 
         for (Location field : world.getEmptySurroundingTiles(position)) {
             Object onTile = world.getNonBlocking(field);
-
             if (onTile instanceof WolfDen) {
                 WolfDen den = (WolfDen) onTile;
                 if (den.isInPackA() == inPackA) {
@@ -251,7 +262,12 @@ public class Wolf extends Animal {
         return null;
     }
 
-    /* Afgør kampen mellem to ulve fra forskellige flokke */
+    /**
+     * Resolves a fight with a neighboring rival and randomly chooses which wolf dies
+     * @param world the world where the wolves fight
+     * @param position the current position of the wolf
+     * @return true if a fight took place
+     */
     private boolean killCommand(World world, Location position) {
         for (Location field : world.getSurroundingTiles(position)) {
             Object onTile = world.getTile(field);
@@ -293,10 +309,13 @@ public class Wolf extends Animal {
 
         return nearest;
     }
-    // Ulven efterlader 15 kød
+
+    /**
+     * Returns the amount of meat the wolf leaves on death
+     * @return fifteen units of meat
+     */
     @Override
     protected int getMeatAmount() {
         return 15;
     }
-
 }

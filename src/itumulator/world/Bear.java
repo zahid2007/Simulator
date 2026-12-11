@@ -5,56 +5,63 @@ import java.util.Random;
 
 public class Bear extends Animal {
 
-    // Centrum af bjørnens territorium
+    /* The center of the bear territory */
     private Location territory;
 
-    // Territoriets størrelse
+    /* The radius of the bear territory */
     private int radius;
 
     private Random r = new Random();
 
-    // Konstruktør
+    /**
+     * Creates a bear with a territory radius of four and forty energy
+     * @param territory the center of the bear territory
+     */
     public Bear(Location territory) {
         super();
         this.territory = territory;
         radius = 4;
-        // Bjørnen starter med 40 energi
+        /* Adds thirty energy to the initial ten */
         gainEnergy(30);
     }
 
+    /**
+     * Uses energy and handles hunting feeding and movement for one simulation step
+     * @param world the world where the bear acts
+     */
     @Override
     public void act(World world) {
 
-        // Stopper hvis bjørnen allerede er fjernet
+        /* Ends the turn if the bear has already been removed */
         if (!world.contains(this)) {
             return;
         }
 
-        // Bjørnen mister energi ved hvert simulationstrin
+        /* Uses one unit of energy per simulation step */
         useEnergy(1);
 
-        // Bjørnen dør, hvis den løber tør for energi
+        /* Dies when the bear runs out of energy */
         if (getEnergy() <= 0) {
             die(world);
             return;
         }
 
-        // Bjørnen forsøger at jage
+        /* Looks for prey on nearby tiles */
         bearHunt(world);
 
-        // Bjørnen spiser ådsler
-        // Metoden arves fra Animal
+        /* Uses the feeding methods inherited from Animal */
         eatCarcass(world);
-
-        // Bjørnen spiser bær
-        // Metoden arves fra Animal
         eatBerry(world);
 
-        // Bjørnen bevæger sig inden for sit territorium
+        /* Moves within the territory */
         move(world);
     }
 
-    // K2-4a: Tilfældig placering af bjørne
+    /**
+     * Places bears on random free tiles for requirement K2-4a
+     * @param world the world where the bears are placed
+     * @param amount the requested number of bears
+     */
     public static void spawnBear(World world, int amount) {
 
         Random r = new Random();
@@ -62,7 +69,7 @@ public class Bear extends Animal {
 
         int size = world.getSize();
 
-        // Gennemgår alle felter i verdenen
+        /* Collects the tiles where a bear can stand */
         for (int x = 0; x < size; x++) {
             for (int y = 0; y < size; y++) {
 
@@ -74,7 +81,7 @@ public class Bear extends Animal {
             }
         }
 
-        // Placerer det ønskede antal bjørne
+        /* Places bears until the requested count is reached or no free tiles remain */
         for (int i = 0; i < amount; i++) {
 
             if (freeLocations.isEmpty()) {
@@ -86,12 +93,16 @@ public class Bear extends Animal {
 
             Bear bear = new Bear(loc);
 
-            // Bruger metoden fra Animal
+            /* Places the bear using the method inherited from Animal */
             bear.spawnAnimal(world, loc);
         }
     }
 
-    // Placering af en bjørn på et bestemt koordinat
+    /**
+     * Places a bear at the specified location if there is room
+     * @param world the world where the bear is placed
+     * @param loc the starting location and center of the territory
+     */
     public static void spawnBear(World world, Location loc) {
 
         if (world.isTileEmpty(loc)) {
@@ -100,46 +111,55 @@ public class Bear extends Animal {
         }
     }
 
-    // K2-4b: Bjørnen jager andre dyr
+    /**
+     * Hunts one neighboring animal within the territory for requirement K2-4b
+     * @param world the world where the bear hunts
+     */
     private void bearHunt(World world) {
 
         Location current = world.getLocation(this);
 
-        // Undersøger de omkringliggende felter
+        /* Checks the neighboring tiles for prey */
         for (Location loc : world.getSurroundingTiles(current)) {
 
             Object prey = world.getTile(loc);
 
-            // Undersøger om objektet er et dyr,
-            // men ikke en anden bjørn
+            /* Checks whether the prey is an animal other than a bear */
             if (prey instanceof Animal
                     && !(prey instanceof Bear)
                     && insideTerritory(loc)) {
 
                 Animal animal = (Animal) prey;
 
-                // Byttet dør og efterlader et ådsel
+                /* Kills the prey and triggers carcass placement */
                 animal.die(world);
 
-                // Bjørnen bevæger sig hen til byttet
+                /* Moves to the prey tile if there is room */
                 if (world.isTileEmpty(loc)) {
                     world.move(this, loc);
                 }
 
-                // Bjørnen jager kun ét dyr ad gangen
+                /* Hunts at most one animal per call */
                 return;
             }
         }
     }
 
-    // K2-5a: Undersøger om et felt er inden for territoriet
+    /**
+     * Checks whether a tile is inside the territory for requirement K2-5a
+     * @param loc the location to check
+     * @return true if the tile is within the territory radius
+     */
     public boolean insideTerritory(Location loc) {
 
-        // Genbruger distance-metoden fra Animal
+        /* Uses the distance method inherited from Animal */
         return distance(territory, loc) <= radius;
     }
 
-    // Bjørnens bevægelse
+    /**
+     * Moves to the first free neighboring tile with food or picks a random free tile
+     * @param world the world where the bear moves
+     */
     private void move(World world) {
 
         Location current = world.getLocation(this);
@@ -150,18 +170,18 @@ public class Bear extends Animal {
 
             if (world.isTileEmpty(loc) && insideTerritory(loc)) {
 
-                // Undersøger om feltet indeholder mad
+                /* Checks whether the tile contains food */
                 if (world.containsNonBlocking(loc)) {
 
                     Object food = world.getNonBlocking(loc);
 
-                    // Prioriterer ådsler
+                    /* Moves to the tile if it contains a carcass */
                     if (food instanceof Carcass) {
                         world.move(this, loc);
                         return;
                     }
 
-                    // Prioriterer buske med bær
+                    /* Moves to the tile if the bush has berries */
                     if (food instanceof BerryBush) {
 
                         BerryBush bush = (BerryBush) food;
@@ -173,12 +193,12 @@ public class Bear extends Animal {
                     }
                 }
 
-                // Gemmer feltet til tilfældig bevægelse
+                /* Saves the tile as an option for random movement */
                 freeLocations.add(loc);
             }
         }
 
-        // Bevæger sig tilfældigt, hvis der ikke er mad
+        /* Picks a random free tile if no food was found */
         if (!freeLocations.isEmpty()) {
 
             int index = r.nextInt(freeLocations.size());
@@ -188,11 +208,18 @@ public class Bear extends Animal {
         }
     }
 
-    // Returnerer territoriets centrum
+    /**
+     * Returns the center of the territory
+     * @return the center of the territory
+     */
     public Location getTerritory() {
         return territory;
     }
-    // Bjørnen efterlader 30 kød
+
+    /**
+     * Returns the amount of meat the bear leaves on death
+     * @return thirty units of meat
+     */
     @Override
     protected int getMeatAmount() {
         return 30;

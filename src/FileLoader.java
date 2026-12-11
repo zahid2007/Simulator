@@ -13,24 +13,30 @@ import itumulator.world.Grass;
 
 public class FileLoader {
 
+    /**
+     * Loads a scenario from an input file and sets up the simulation
+     * @param fileName the path to the input file
+     * @return the configured program with the initial objects in place
+     * @throws FileNotFoundException if the input file cannot be opened
+     */
     public static Program load(String fileName)
             throws FileNotFoundException {
 
-        // Åbner inputfilen
+        /* Opens the input file */
         Scanner sc = new Scanner(new File(fileName));
         Random r = new Random();
 
-        // Indlæser verdens størrelse
+        /* Reads the size of the world */
         int size = sc.nextInt();
 
-        // Opretter simulationen
+        /* Creates the simulation */
         Program p = new Program(size, 800, 75);
 
-        // Registrerer dyrenes udseende
+        /* Registers how objects are displayed */
         p.setDisplayInformation(Wolf.class,
                 new DisplayInformation(Color.GRAY, "wolf"));
 
-        /* Viser ulvehulen */
+        /* Uses the hole image for wolf dens */
         p.setDisplayInformation(WolfDen.class,
                 new DisplayInformation(Color.DARK_GRAY, "hole"));
 
@@ -51,45 +57,45 @@ public class FileLoader {
 
         boolean nextPackIsA = true;
 
-        // Fortsætter så længe der er mere input i filen
+        /* Reads entries until the end of the file */
         while (sc.hasNext()) {
 
-            // Indlæser objekttypen og antallet
+            /* Reads the object type and the next token */
             String type = sc.next().toLowerCase();
             String number = sc.next();
 
-            // Undersøger om ådslet skal indeholde en svamp
+            /* Checks whether the carcasses should contain fungi */
             boolean withFungi = false;
 
             if (type.equals("carcass") && number.equals("fungi")) {
 
                 withFungi = true;
 
-                // Indlæser det faktiske antal ådsler
+                /* Reads the count after the fungi keyword */
                 number = sc.next();
             }
 
             int amount;
 
-            // Tjekker om antallet er angivet som et interval
+            /* Checks whether the count is given as a range */
             if (number.contains("-")) {
 
-                // Deler intervallet op i minimum og maksimum
+                /* Splits the range into its minimum and maximum */
                 String[] interval = number.split("-");
 
                 int min = Integer.parseInt(interval[0]);
                 int max = Integer.parseInt(interval[1]);
 
-                // Vælger et tilfældigt antal mellem min og max
+                /* Picks a random count including both limits */
                 amount = r.nextInt(min, max + 1);
 
             } else {
 
-                // Omdanner teksten til et heltal
+                /* Converts a fixed count to an integer */
                 amount = Integer.parseInt(number);
             }
 
-            // Opretter objekter afhængigt af typen
+            /* Creates objects according to their type */
             if (type.equals("grass")) {
 
                 Grass.grassPlant(p, amount);
@@ -100,7 +106,7 @@ public class FileLoader {
 
             } else if (type.equals("carcass")) {
 
-                // Placerer ådsler med eller uden svampe
+                /* Places carcasses with or without fungi */
                 Carcass.spawnCarcass(p.getWorld(), amount, withFungi);
 
             } else if (type.equals("wolf")) {
@@ -108,7 +114,7 @@ public class FileLoader {
                 World world = p.getWorld();
                 ArrayList<Location> freeLocations = new ArrayList<>();
 
-                /* Finder felter hvor en ulv kan stå */
+                /* Finds tiles where a wolf can stand */
                 for (int x = 0; x < world.getSize(); x++) {
                     for (int y = 0; y < world.getSize(); y++) {
 
@@ -120,13 +126,13 @@ public class FileLoader {
                     }
                 }
 
-                /* Tjekker om der er plads til alle ulvene */
+                /* Checks whether there is room for all the wolves */
                 if (amount > freeLocations.size()) {
                     throw new IllegalArgumentException(
-                            "Ikke nok ledige felter til ulvene");
+                            "not enough space for wolf");
                 }
 
-                /* Giver ulvene fra samme linje samme flok */
+                /* Assigns wolves from the same input line to the same pack */
                 for (int i = 0; i < amount; i++) {
 
                     Wolf wolf = new Wolf();
@@ -138,7 +144,7 @@ public class FileLoader {
                     wolf.spawnAnimal(world, field);
                 }
 
-                /* Skifter flok til næste ulvelinje */
+                /* Switches packs for the next wolf entry */
                 nextPackIsA = !nextPackIsA;
 
             } else if (type.equals("rabbit")) {
@@ -174,44 +180,45 @@ public class FileLoader {
 
             } else if (type.equals("bear")) {
 
+                /* Reads optional coordinates from the rest of the line */
                 String coordinates = "";
                 if (sc.hasNextLine()) {
                     coordinates = sc.nextLine().trim();
                 }
 
-                // Tjekker om der er angivet en bestemt startplacering
+                /* Checks whether a starting location was specified */
                 if (coordinates.startsWith("(")) {
 
-                    // Fjerner parenteserne
+                    /* Removes the parentheses */
                     coordinates = coordinates.replace("(", "");
                     coordinates = coordinates.replace(")", "");
 
-                    // Deler koordinaterne op i x og y
+                    /* Splits the coordinates into x and y */
                     String[] parts = coordinates.split(",");
 
                     int x = Integer.parseInt(parts[0].trim());
                     int y = Integer.parseInt(parts[1].trim());
 
-                    // Placerer bjørnen på det angivne koordinat
+                    /* Places the bear at the specified location */
                     Bear.spawnBear(p.getWorld(), new Location(x, y));
 
                 } else {
 
-                    // Placerer bjørne tilfældigt
+                    /* Places bears at random locations */
                     Bear.spawnBear(p.getWorld(), amount);
                 }
 
             } else if (type.equals("berry")) {
 
-                // Placerer bærbuske tilfældigt
+                /* Places berry bushes at random locations */
                 BerryBush.spawnBerryBush(p.getWorld(), amount);
             }
         }
 
-        // Lukker scanneren
+        /* Closes the scanner */
         sc.close();
 
-        // Returnerer den færdigoprettede simulation
+        /* Returns the configured simulation */
         return p;
     }
 }

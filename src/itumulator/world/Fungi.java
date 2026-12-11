@@ -8,40 +8,48 @@ import java.awt.Color;
 public class Fungi implements Actor, NonBlocking,
         DynamicDisplayInformationProvider {
 
-    // Svampens resterende levetid
+    /* The remaining lifetime in simulation steps */
     private int lifetime;
 
-    // Hvor langt svampen kan sprede sine sporer
+    /* The maximum distance for spore spread */
     private int radius = 3;
 
-    // Konstruktør
+    /**
+     * Creates a fungus with a lifetime of two simulation steps per unit of carcass size
+     * @param carcassSize the size of the carcass where the fungus forms
+     */
     public Fungi(int carcassSize) {
 
-        // Større ådsler giver længere levetid
         lifetime = carcassSize * 2;
     }
 
+    /**
+     * Attempts to spread spores and reduces the remaining lifetime by one step
+     * @param world the world containing the fungus
+     */
     @Override
     public void act(World world) {
 
-        // Stopper hvis svampen allerede er fjernet
+        /* Ends the turn if the fungus has already been removed */
         if (!world.contains(this)) {
             return;
         }
 
-        // Svampen forsøger at sprede sig
         spread(world, world.getLocation(this));
 
-        // Svampens levetid bliver kortere
         lifetime--;
 
-        // Svampen dør, når levetiden udløber
+        /* Removes the fungus when its lifetime expires */
         if (lifetime <= 0) {
             die(world);
         }
     }
 
-    // K3-2b: Spreder sporer til nærliggende ådsler
+    /**
+     * Attempts to spread spores to nearby carcasses for requirement K3-2b
+     * @param world the world where the fungus searches for carcasses
+     * @param position the tile from which the spores spread
+     */
     public void spread(World world, Location position) {
 
         for (Location loc :
@@ -55,11 +63,10 @@ public class Fungi implements Actor, NonBlocking,
 
                     Carcass carcass = (Carcass) object;
 
-                    // Svampen spreder sig kun til ådsler
-                    // som ikke allerede indeholder en svamp
+                    /* Checks whether the carcass can host a fungus */
                     if (!carcass.hasFungi()) {
 
-                        // 10 % sandsynlighed for spredning
+                        /* Gives each eligible carcass a ten percent chance of receiving a fungus */
                         if (Math.random() < 0.1) {
                             carcass.addFungi();
                         }
@@ -69,25 +76,34 @@ public class Fungi implements Actor, NonBlocking,
         }
     }
 
-    // Fjerner svampen fra verdenen
+    /**
+     * Removes the fungus and places grass on its tile if there is room
+     * @param world the world where the fungus dies
+     */
     private void die(World world) {
 
         Location position = world.getLocation(this);
 
         world.delete(this);
 
-        // KF3-1a: Græs opstår, når svampen dør
+        /* Grows grass after the fungus dies for requirement KF3-1a */
         if (!world.containsNonBlocking(position)) {
             world.setTile(position, new Grass());
         }
     }
 
-    // Returnerer svampens resterende levetid
+    /**
+     * Returns the remaining lifetime of the fungus
+     * @return the remaining lifetime in simulation steps
+     */
     public int getLifetime() {
         return lifetime;
     }
 
-    // Bestemmer svampens udseende
+    /**
+     * Selects the fungus image based on its remaining lifetime
+     * @return the display information for the fungus
+     */
     @Override
     public DisplayInformation getInformation() {
 

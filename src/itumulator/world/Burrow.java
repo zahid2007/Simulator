@@ -4,94 +4,106 @@ import itumulator.simulator.Actor;
 import java.util.ArrayList;
 import java.util.Random;
 
+/**
+ * Represents a burrow that can be shared by animals
+ * Implements NonBlocking so an animal can stand on the burrow for requirement K1-3b
+ */
 public class Burrow implements Actor, NonBlocking {
 
-    // Liste over alle dyr, der er tilknyttet hulen
+    /* The animals assigned to this burrow */
     private ArrayList<Animal> animals;
 
-    // Konstruktør - opretter en hule med en tom liste
+    /**
+     * Creates a burrow with an empty list of animals
+     */
     public Burrow() {
         animals = new ArrayList<>();
     }
 
-    // Kaldes ved hvert simulationstrin
-    // Hulen skal ikke selv foretage nogen handlinger endnu
+    /**
+     * Leaves the burrow unchanged during a simulation step
+     * @param world the world containing the burrow
+     */
     @Override
     public void act(World world) {
 
     }
 
-    // K1-3a: Placerer et bestemt antal huler tilfældigt i verdenen
+    /**
+     * Places burrows on random free tiles for requirement K1-3a
+     * @param world the world where the burrows are placed
+     * @param amount the requested number of burrows
+     */
     public static void spawnBurrow(World world, int amount) {
 
         Random r = new Random();
 
-        // Liste over alle tilgængelige placeringer
         ArrayList<Location> freeLocations = new ArrayList<>();
 
-        // Henter størrelsen på verdenen
         int size = world.getSize();
 
-        // Gennemgår alle koordinater i verdenen
+        /* Collects tiles with both slots free */
         for (int x = 0; x < size; x++) {
             for (int y = 0; y < size; y++) {
 
                 Location loc = new Location(x, y);
 
-                // Tjekker om feltet er ledigt, og om der
-                // allerede findes græs eller en anden hule
                 if (world.isTileEmpty(loc)
                         && !world.containsNonBlocking(loc)) {
 
-                    // Tilføjer den ledige placering til listen
                     freeLocations.add(loc);
                 }
             }
         }
 
-        // Opretter det ønskede antal huler
+        /* Places burrows until the requested count is reached or no free tiles remain */
         for (int i = 0; i < amount; i++) {
 
-            // Stopper metoden, hvis der ikke er mere plads
             if (freeLocations.isEmpty()) {
                 return;
             }
 
-            // Vælger et tilfældigt indeks fra listen
             int index = r.nextInt(freeLocations.size());
 
-            // Henter og fjerner placeringen fra listen,
-            // så den ikke kan vælges igen
+            /* Removes the selected tile so it cannot be picked again */
             Location loc = freeLocations.remove(index);
 
-            // Opretter en ny hule på den valgte placering
             world.setTile(loc, new Burrow());
         }
     }
 
-    // K1-2f: Tilknytter et dyr til hulen,
-    // hvis dyret ikke allerede er tilknyttet
+    /**
+     * Assigns an animal to the burrow once for requirement K1-2f
+     * @param animal the animal to assign to the burrow
+     */
     public void addAnimal(Animal animal) {
         if (!animals.contains(animal)) {
             animals.add(animal);
         }
     }
 
-    // Fjerner et dyr fra hulen, eksempelvis hvis dyret dør
+    /**
+     * Removes an animal from the list of animals assigned to the burrow
+     * @param animal the animal to remove
+     */
     public void removeAnimal(Animal animal) {
         animals.remove(animal);
     }
 
-    // Undersøger om et bestemt dyr er tilknyttet hulen
+    /**
+     * Checks whether an animal is assigned to the burrow
+     * @param animal the animal to look for
+     * @return true if the animal is assigned to the burrow
+     */
     public boolean containsAnimal(Animal animal) {
         return animals.contains(animal);
     }
 
-    // Returnerer antallet af dyr, der er tilknyttet hulen
+    /**
+     * Counts the animals assigned to the burrow
+     * @return the number of animals assigned to the burrow
+     */
     public int getAmountOfAnimals() {
         return animals.size();
     }
-
-    // K1-3b er understøttet gennem NonBlocking,
-    // som gør det muligt for dyr at stå oven på hulen.
 }
